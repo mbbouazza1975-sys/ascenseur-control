@@ -343,6 +343,17 @@ tbody tr.grp th{text-align:left;background:var(--bg);padding:8px 10px;font-size:
 .prio-banner.sect-stop .pb-letter{background:var(--sect-stop);color:#fff}
 .sr-banner.sect-stop{border-width:3px}
 #print-area{display:none}
+.verdict{margin:14px 0;padding:14px 18px;border-radius:10px;border:2px solid;background:#fff}
+.verdict .vd-q{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.verdict .vd-a{font-size:22px;font-weight:800;margin:4px 0}
+.verdict .vd-why{font-size:14px;line-height:1.45}
+.verdict .vd-link{display:inline-block;margin-top:6px;font-weight:600}
+.vd-stop{border-color:#B3261E;background:#FBE9E7}.vd-stop .vd-a{color:#B3261E}
+.vd-urgent{border-color:#E8610A;background:#FDEBDD}.vd-urgent .vd-a{color:#B54708}
+.vd-go,.vd-goFix{border-color:#2E7D32;background:#EAF5EA}.vd-go .vd-a,.vd-goFix .vd-a{color:#2E7D32}
+.vd-unk{border-color:#8A8F98;background:#F2F4F7}.vd-unk .vd-a{color:#5B6672}
+#print-area .pr-vd{border:2px solid #999;padding:6px 8px;margin:4px 0 8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#print-area .pr-vd-stop{border-color:#B3261E;background:#FBE9E7}#print-area .pr-vd-urgent{border-color:#E8610A;background:#FDEBDD}#print-area .pr-vd-go,#print-area .pr-vd-goFix{border-color:#2E7D32;background:#EAF5EA}
 #print-area .pr-hint{color:#555;font-style:italic;margin:4px 0}
 @media print{html,body.printing{background:#fff !important}}
 @media print{
@@ -571,6 +582,20 @@ tbody tr.grp th{text-align:left;background:var(--bg);padding:8px 10px;font-size:
   <div id="check-box" class="notice hidden"></div>
 </section>
 
+  <div id="verdict" class="verdict hidden" role="status"></div>
+  <section class="panel hidden" id="client-text-panel">
+    <div class="toolbar">
+      <h2 style="margin:0" data-i18n="ctTitle"></h2>
+      <div class="actions">
+        <button id="ct-regen" class="btn ghost" type="button" data-i18n="ctRegen"></button>
+        <button id="ct-copy" class="btn" type="button" data-i18n="ctCopy"></button>
+        <button id="ct-print" class="btn" type="button" data-i18n="ctPrint"></button>
+      </div>
+    </div>
+    <p class="muted" data-i18n="ctHint"></p>
+    <textarea id="client-text" rows="18" spellcheck="true" style="width:100%;font:inherit;line-height:1.5"></textarea>
+  </section>
+
   <section aria-labelledby="h-table" style="display:grid;gap:10px">
     <div class="toolbar">
       <div class="chips" role="group" aria-label="Filtre">
@@ -624,18 +649,7 @@ tbody tr.grp th{text-align:left;background:var(--bg);padding:8px 10px;font-size:
     </div>
   </section>
 
-  <section class="panel" id="client-text-panel">
-    <div class="toolbar">
-      <h2 style="margin:0" data-i18n="ctTitle"></h2>
-      <div class="actions">
-        <button id="ct-regen" class="btn ghost" type="button" data-i18n="ctRegen"></button>
-        <button id="ct-copy" class="btn" type="button" data-i18n="ctCopy"></button>
-        <button id="ct-print" class="btn" type="button" data-i18n="ctPrint"></button>
-      </div>
-    </div>
-    <p class="muted" data-i18n="ctHint"></p>
-    <textarea id="client-text" rows="18" spellcheck="true" style="width:100%;font:inherit;line-height:1.5"></textarea>
-  </section>
+
 </main>
 <div id="print-area" aria-hidden="true"></div>
 
@@ -21412,6 +21426,8 @@ fr:{
  ctHint:"Rédigé à partir du rapport et du tableau. Relisez-le et adaptez-le avant envoi ; vos modifications sont gardées pour ce dossier.",
  prTitle:"Tableau des remarques — solutions et codes pour l'offre", prRecap:"À encoder dans le programme d'offre", prNoCode:"Points sans code (à traiter à part)", prCols:["N°","Statut","Remarque du rapport","Explication","Solution proposée","Code","Intitulé","Offre"],
  prRecapCols:["Code","Intitulé","Qté (à ajuster)","Remarques n°"], prGeneral:"Lignes générales d'une offre de mise en conformité, non liées à une remarque, à ajouter si besoin : DR2250 transport, DR2240 contrôle par l'organisme + assistance, DR2251 dossier de sécurité.", prFoot:"Pour enregistrer en PDF : dans la fenêtre d'impression, choisissez « Enregistrer au format PDF ».", yes:"oui", no:"non",
+ vdTitle:"L'ascenseur peut-il fonctionner ?", vd:{stop:"NON — l'ascenseur doit être mis à l'arrêt", urgent:"OUI, mais des mesures immédiates sont demandées", go:"OUI — il peut continuer à fonctionner", goFix:"OUI — il peut continuer à fonctionner, avec des points à corriger", unk:"À VÉRIFIER — la conclusion du rapport n'a pas été trouvée"},
+ vdWhy:{stop:"Conclusion du rapport : l'organisme interdit l'utilisation tant que les infractions ne sont pas levées.", urgent:n=>`Le rapport classe ${n} point(s) en risque grave : l'organisme demande des mesures de sécurité immédiates. L'arrêt n'est pas imposé par le rapport, mais ces points sont à traiter en priorité (mise à l'arrêt à décider si le danger ne peut pas être écarté tout de suite).`, go:"Rien d'anormal n'a été constaté.", goFix:"Le rapport n'interdit pas l'utilisation : les points relevés doivent être corrigés dans les délais.", unk:"Lisez la conclusion dans le rapport et choisissez-la dans la fiche « Situation réglementaire »."},
  pbNone:"Aucun point à remédier",
  confirmDelApp:"Supprimer cet appareil et son tableau ? Cliquez à nouveau pour confirmer.", lastApp:"Un dossier garde au moins un appareil.",
  step1:"Rapport de l'appareil sélectionné", dropTitle:"Déposer le rapport PDF ici", dropHint:"Analyse de risques ou rapport de visite en PDF texte (Vinçotte, BTV, SGS, Normec, Konhef, OCB, Procontrol…)",
@@ -21530,6 +21546,8 @@ nl:{
  ctHint:"Opgesteld op basis van het verslag en de tabel. Herlees en pas aan vóór verzending; uw wijzigingen blijven bewaard voor dit dossier.",
  prTitle:"Tabel van de opmerkingen — oplossingen en codes voor de offerte", prRecap:"In te voeren in het offerteprogramma", prNoCode:"Punten zonder code (apart te behandelen)", prCols:["Nr.","Status","Opmerking uit het verslag","Uitleg","Voorgestelde oplossing","Code","Omschrijving","Offerte"],
  prRecapCols:["Code","Omschrijving","Aantal (aan te passen)","Opmerkingen nr."], prGeneral:"Algemene lijnen van een conformiteitsofferte, niet gekoppeld aan een opmerking, toe te voegen indien nodig: DR2250 transport, DR2240 keuring + assistentie, DR2251 veiligheidsdossier.", prFoot:"Om als PDF te bewaren: kies « Opslaan als PDF » in het afdrukvenster.", yes:"ja", no:"nee",
+ vdTitle:"Mag de lift werken?", vd:{stop:"NEE — de lift moet stilgelegd worden", urgent:"JA, maar onmiddellijke maatregelen worden gevraagd", go:"JA — de lift mag blijven werken", goFix:"JA — de lift mag blijven werken, met te verhelpen punten", unk:"TE CONTROLEREN — het besluit van het verslag werd niet gevonden"},
+ vdWhy:{stop:"Besluit van het verslag: het organisme verbiedt het gebruik zolang de inbreuken niet verholpen zijn.", urgent:n=>`Het verslag klasseert ${n} punt(en) als ernstig risico: het organisme vraagt onmiddellijke veiligheidsmaatregelen. Stilstand wordt niet opgelegd, maar deze punten hebben voorrang.`, go:"Er werd niets abnormaals vastgesteld.", goFix:"Het verslag verbiedt het gebruik niet: de punten moeten binnen de termijn verholpen worden.", unk:"Lees het besluit in het verslag en kies het in de fiche « Reglementaire toestand »."},
  pbNone:"Geen te verhelpen punten",
  confirmDelApp:"Dit toestel en zijn tabel verwijderen? Klik nogmaals om te bevestigen.", lastApp:"Een dossier houdt minstens één toestel.",
  step1:"Verslag van het geselecteerde toestel", dropTitle:"PDF-verslag hier neerzetten", dropHint:"Risicoanalyse of keuringsverslag als tekst-PDF (Vinçotte, BTV, SGS, Normec, Konhef, OCB, Procontrol…)",
@@ -21633,7 +21651,7 @@ nl:{
 
 "use strict";
 /* ===================== Outils généraux ===================== */
-const APP_VERSION = "2.7 — 07/12/2026"; window.AC_VERSION = APP_VERSION;
+const APP_VERSION = "2.8 — 07/12/2026"; window.AC_VERSION = APP_VERSION;
 const REF_TYPE = "referentiel-ascenseur-control", PROPS_TYPE = "propositions-ascenseur-control", DOSSIER_TYPE = "dossier-ascenseur-control";
 /* L'intitulé d'offre GOA (avec prix) n'est PAS dans le code source : il vient du référentiel interne (règle 2i/104). */
 const GOA_INTITULE = typeof INITIAL_GOA_INTITULE !== "undefined" ? INITIAL_GOA_INTITULE : "";
@@ -21852,7 +21870,18 @@ function recognise(ref, text, lang){
     const clear = sc.length === 1 || sc[0].sc >= sc[1].sc * 1.5;
     return {source:"theme", code:t.code, zone:t.zone, e:t[lang].e, s:t[lang].s, intitule: t.id === "tel24" ? themeIntitule("tel24") : t.id === "trappe_sdm" ? "TRAPPE" : "", conf: clear ? "probable" : "verifier", alts, warn};
   }
+  const lm = listMatch(text);
+  if (lm) return {source:"liste", code:lm.c.code, zone:"ZZZ", e:"", s: lang === "nl" ? `Code uit de Orona-lijst waarvan de omschrijving overeenkomt met de woorden van het verslag: « ${lm.c.lib} ». Door de verkoper te bevestigen.` : `Code de la liste Orona dont l'intitulé correspond aux mots du rapport : « ${lm.c.lib} ». À confirmer par le vendeur.`, intitule:"", conf:"verifier", alts: lm.alts, warn};
   return {source:"none", code:"", zone:"ZZZ", e:"", s:"", intitule:"", conf:"verifier", alts: sc.slice(0,3).map(x => x.t.code), warn};
+}
+const LIST_STOP = new Set(["divers","locaux","remplacement","systeme","complete","supplementaire","reparation","configuration","pricing","fourniture","fournitures","usine","travaux","dans","pour","avec","des","les","de","du","la","le","et","ou","en"]);
+function listMatch(text){
+  const codes = (S.base && S.base.codes || []).filter(c => c.actif !== false && c.lib && /^(DR|MR|GR|M)\d/.test(c.code)); if (!codes.length) return null;
+  const tx = " " + norm(text).replace(/[^a-z0-9]+/g, " ") + " ", has = w => tx.includes(" " + w + " ") || tx.includes(" " + w + "s ") || (w.endsWith("s") && tx.includes(" " + w.slice(0, -1) + " "));
+  const sc = codes.map(c => { const ws = [...new Set(norm(c.lib).replace(/[^a-z0-9]+/g, " ").split(" ").filter(w => w.length >= 4 && !LIST_STOP.has(w)))]; const hit = ws.filter(has); return {c, ws, hit}; })
+    .filter(x => x.ws.length && (x.hit.length >= 2 || (x.ws.length === 1 && x.hit.length === 1 && x.ws[0].length >= 7)) && x.hit.length / x.ws.length >= 0.5)
+    .sort((a, b) => b.hit.length - a.hit.length || b.hit.length / b.ws.length - a.hit.length / a.ws.length || (a.c.code.startsWith("DR") ? -1 : 1));
+  return sc.length ? {c: sc[0].c, alts: sc.slice(1, 4).map(x => x.c.code)} : null;
 }
 function bestRemark(nr, text, sameRefOnly){
   let best = null, bestSim = 0;
@@ -23004,7 +23033,7 @@ function renderRecap(){
 function renderDossier(){
   if (!S.dossier) return;
   $("#example-flag").classList.toggle("hidden", !S.dossier.exemple);
-  renderClient(); renderApps(); fillAppForm(); renderMeta(); renderBanner(); renderTiles(); renderTable(); renderNotCovered(); renderRecap(); renderClientText(); refreshBtn();
+  renderClient(); renderApps(); fillAppForm(); renderMeta(); renderBanner(); renderTiles(); renderTable(); renderNotCovered(); renderRecap(); renderClientText(); renderVerdict(); refreshBtn();
 }
 const rowById = id => curApp().rows.find(r => r.id === id);
 const refreshBtn = () => { $("#analyze").disabled = !S.file && !$("#paste").value.trim(); };
@@ -23201,6 +23230,23 @@ function conclPairs(a, lang){
   return out;
 }
 
+
+function verdictOf(a){
+  const s = sectOf(a), rem = a.rows.filter(r => r.statut === "remedier"), urg = rem.filter(r => prioOf(r, a) === 1).length;
+  if (s.grp === "stop" && !isAR(a)) return {k:"stop"};
+  if (urg && (isAR(a) || ((a.meta || {}).fiche || {}).typeRapport === "ar")) return {k:"urgent", n:urg};
+  if (s.grp === "ok") return {k: rem.length ? "goFix" : "go"};
+  if (s.grp === "b" || isAR(a) || ((a.meta || {}).fiche || {}).typeRapport === "ar") return {k: rem.length ? "goFix" : "go"};
+  if (s.grp === "nc") return {k:"unk"};
+  return {k:"unk"};
+}
+function verdictTxt(a, lang){ const L = T[lang], v = verdictOf(a); return {k:v.k, title:L.vd[v.k], why: typeof L.vdWhy[v.k] === "function" ? L.vdWhy[v.k](v.n) : L.vdWhy[v.k]}; }
+function renderVerdict(){
+  const el = $("#verdict"); if (!el) return; const a = curApp();
+  if (!a || !a.rows.length && !a.analyseLe || S.dossier.exemple) { el.classList.add("hidden"); return; }
+  const v = verdictTxt(a, S.lang); el.className = "verdict vd-" + v.k;
+  el.innerHTML = `<div class="vd-q">${esc(T[S.lang].vdTitle)}</div><div class="vd-a">${esc(v.title)}</div><div class="vd-why">${esc(v.why)}</div><a class="vd-link" href="#client-text-panel">${esc(T[S.lang].ctTitle)} ↓</a>`;
+}
 /* ---------- Texte explicatif pour le client & impression (v2.7) ---------- */
 const shortTxt = (t, n = 170) => { t = String(t || "").replace(/^(?:Inscriptions obligatoires|Risque grave – mesures immédiates|Modernisation nécessaire|Avis|Verplichte opschriften|Ernstig risico – onmiddellijke maatregelen|Modernisering nodig|Advies)\s:\s/, "").split(/\n(?!\s*-\s)/)[0].replace(/\s+/g, " ").trim(); const i = t.search(/[.;](\s|$)/); if (i > 25 && i < n) t = t.slice(0, i + 1); if (t.length > n) { t = t.slice(0, n); t = t.slice(0, Math.max(t.lastIndexOf(" "), 40)).replace(/[\s,;:–-]+$/, "") + "…"; } return t; };
 const forClient = t => String(t || "").replace(/\s*[—–-]\s*code[^.]*$/i, "").replace(/\s*\((?:codes?\s*)?(?:DR|MR|GR|M)\d{4}[^)]*\)/g, "").replace(/\s*\((?:sous-traitance|onderaanneming)\)/gi, "").replace(/\s*\bcodes?\s+(?:DR|MR|GR)\d{4}\b/gi, "").replace(/\s{2,}/g, " ").replace(/\s+([.,;])/g, "$1").trim();
@@ -23218,6 +23264,7 @@ function clientText(apps, lang){
     if (fr) {
       P.push(`Objet : ${ar ? "analyse de risques" : "rapport de contrôle"} de votre ascenseur${app ? " " + app : ""}${lieu ? " – " + lieu : ""}`);
       P.push(`Madame, Monsieur,`);
+      { const v = verdictTxt(a, "fr"); P.push(`En bref : ${ {stop:"l'ascenseur ne peut plus être utilisé pour le moment.", urgent:"l'ascenseur peut encore fonctionner, mais certains points demandent une intervention immédiate.", go:"l'ascenseur peut continuer à fonctionner normalement.", goFix:"l'ascenseur peut continuer à fonctionner, mais des travaux de mise en conformité sont nécessaires.", unk:"nous devons encore vérifier la conclusion exacte du rapport."}[v.k] }`); }
       P.push(`${dt ? "Le " + dt + ", " : ""}${org} a ${ar ? "réalisé l'analyse de risques" : "contrôlé"} de l'ascenseur${lieu ? " situé " + lieu : ""}. Voici, en clair, ce que contient ce rapport${m.organisme ? "" : ""}.`);
       if (ar) P.push(`Une analyse de risques compare l'ascenseur aux règles de sécurité actuelles (arrêté royal du 9 mars 2003). Elle ne dit pas que l'appareil est en panne : elle liste ce qu'il faut moderniser pour atteindre le niveau de sécurité exigé aujourd'hui. Le rapport relève ${rem.length} point${rem.length > 1 ? "s" : ""} à mettre en ordre${rows.length > rem.length ? ` et ${rows.length - rem.length} avis (recommandation${rows.length - rem.length > 1 ? "s" : ""})` : ""}.`);
       else if (s.grp === "stop") P.push(`Conclusion du rapport : l'organisme estime que l'ascenseur ne peut plus être utilisé tant que les points ci-dessous ne sont pas corrigés.${m.conclusionTexte || m.arretTexte ? " Le rapport précise : « " + (m.conclusionTexte || m.arretTexte) + " »" : ""}`);
@@ -23233,6 +23280,7 @@ function clientText(apps, lang){
     } else {
       P.push(`Betreft: ${ar ? "risicoanalyse" : "keuringsverslag"} van uw lift${app ? " " + app : ""}${lieu ? " – " + lieu : ""}`);
       P.push(`Geachte mevrouw, geachte heer,`);
+      { const v = verdictTxt(a, "nl"); P.push(`Kort samengevat: ${ {stop:"de lift mag voorlopig niet meer gebruikt worden.", urgent:"de lift mag nog werken, maar enkele punten vragen een onmiddellijke tussenkomst.", go:"de lift mag normaal blijven werken.", goFix:"de lift mag blijven werken, maar conformiteitswerken zijn nodig.", unk:"we moeten het juiste besluit van het verslag nog nagaan."}[v.k] }`); }
       P.push(`${dt ? "Op " + dt + " heeft " : ""}${org} ${ar ? "de risicoanalyse uitgevoerd" : "de lift gekeurd"}${lieu ? " (" + lieu + ")" : ""}. Hieronder leggen we in eenvoudige woorden uit wat het verslag bevat.`);
       if (ar) P.push(`Een risicoanalyse vergelijkt de lift met de huidige veiligheidsregels (koninklijk besluit van 9 maart 2003). Ze zegt niet dat de lift defect is: ze somt op wat gemoderniseerd moet worden. Het verslag vermeldt ${rem.length} punt${rem.length > 1 ? "en" : ""} om in orde te brengen${rows.length > rem.length ? ` en ${rows.length - rem.length} advies` : ""}.`);
       else if (s.grp === "stop") P.push(`Besluit van het verslag: volgens het keuringsorganisme mag de lift niet meer gebruikt worden zolang onderstaande punten niet verholpen zijn.`);
@@ -23251,6 +23299,7 @@ function clientText(apps, lang){
 function renderClientText(force){
   const el = $("#client-text"); if (!el || !S.dossier) return;
   const a = curApp(), lang = a.outLang || S.lang;
+  $("#client-text-panel").classList.toggle("hidden", !a.rows.length || !!S.dossier.exemple);
   if (!force && a.texteClient) { el.value = a.texteClient; return; }
   el.value = a.rows.length ? clientText([{a, i:S.appIdx}], lang) : "";
 }
@@ -23268,7 +23317,8 @@ function printTable(){
     const rows = a.rows.map((r, k) => `<tr class="pr-${r.statut}${prioOf(r, a) === 1 ? " pr-p1" : ""}"><td>${k + 1}${r.ref && String(r.ref) !== String(k + 1) ? `<br><small>${esc(r.ref)}</small>` : ""}</td><td>${esc(L.prio[r.statut] || "")}</td><td>${esc(r.texte)}</td><td>${esc(r.explication || "")}</td><td>${esc(r.solution || "")}</td><td class="mono"><b>${esc(r.code || "—")}</b></td><td>${esc(r.code ? rowLabel(r, lang) : L.noCode)}</td><td>${r.include ? esc(L.yes) : esc(L.no)}</td></tr>`).join("");
     const rec = recapData([{a, i}]), nums = e => a.rows.map((r, k) => r.include && r.code === e.code && rowLabel(r, lang) === e.lib ? k + 1 : null).filter(Boolean).join(", ");
     const nc = a.rows.map((r, k) => ({r, k})).filter(x => x.r.statut === "remedier" && (!x.r.code || !x.r.include));
-    return `<h2 class="${s.grp === "stop" ? "pr-stop" : ""}">${esc(info)}</h2>
+    const vd = verdictTxt(a, lang);
+    return `<h2 class="${s.grp === "stop" ? "pr-stop" : ""}">${esc(info)}</h2><p class="pr-vd pr-vd-${vd.k}"><b>${esc(L.vdTitle)} ${esc(vd.title)}</b><br>${esc(vd.why)}</p>
       <table class="pr-t"><thead><tr>${L.prCols.map(x => `<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>
       <h3>${esc(L.prRecap)}</h3><table class="pr-t pr-recap"><thead><tr>${L.prRecapCols.map(x => `<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${rec.map(e => `<tr><td class="mono"><b>${esc(e.code)}</b></td><td>${esc(e.lib)}</td><td>1</td><td>${esc(nums(e))}</td></tr>`).join("")}</tbody></table>
       ${isAR(a) || fi.typeRapport === "ar" ? `<p class="pr-hint">${esc(L.prGeneral)}</p>` : ""}
@@ -23343,6 +23393,7 @@ async function exportDocx(){
   apps.forEach(({a, i}) => {
     const rows = sortedRows(a, a.rows.filter(r => r.include || r.statut !== "info"));
     if (apps.length > 1 || a.nom || a.numero) children.push(P(appName(a, i), {size:24, bold:true, color:BLUE, before:240, keepNext:true}));
+    { const vd = verdictTxt(a, lang); children.push(P(`${L.vdTitle} ${vd.title}`, {size:22, bold:true, color: vd.k === "stop" ? "B3261E" : vd.k === "urgent" ? "E8610A" : vd.k === "unk" ? "5B6672" : "2E7D32", keepNext:true}), P(vd.why, {size:18, keepNext:true})); }
     children.push(banner({...sectOf(a), code:(a.meta || {}).conclusionCode, texte:((a.meta || {}).conclusionTexte ? (a.meta.conclusionTexte + (a.meta.conclusionSource === "type" ? " (" + L.conclType + ")" : "")) : (a.meta || {}).arretTexte)}), P("", {size:8}));
     const cp = conclPairs(a, lang).filter(([k]) => k && k !== L.docConcl), sg = sectOf(a).grp; // la bannière reprend déjà lettre + texte
     if (cp.length) children.push(...kvTable(L.docAlert + " / " + L.docNotes, cp, {color: sg === "stop" ? "B3261E" : BLUE, alertKeys:[L.docAlert]}));
@@ -23775,7 +23826,7 @@ async function renderDossiers(){
   const list = all.filter(d => !q || norm([d.nom, d.refOffre, ...Object.values(d.client), ...d.appareils.map(a => a.nom + " " + a.numero + " " + (a.orona || ""))].join(" ")).includes(q));
   $("#ds-list").innerHTML = list.length ? list.map(d => { const rem = d.appareils.reduce((n, a) => n + a.rows.filter(r => r.statut === "remedier").length, 0);
     const ws = dossierSect(d), sub = [[d.client.immRue, d.client.immCp].filter(Boolean).join(", "), d.client.syndic].filter(Boolean).join(" · ");
-    return `<div class="card sect-${ws.grp}"><div><h3><span class="sect-badge sect-${ws.grp}"><b>${esc(ws.letter)}</b><span>${esc(L.sect[ws.grp])}</span></span> ${esc(d.nom || L.untitled)}</h3><small>${esc(sub)}${sub ? " · " : ""}${esc(L.dsApps(d.appareils.length))} · ${esc(L.dsRem(rem))} · ${esc(L.dsModified(fmtDate(d.modifieLe)))}</small></div>
+    return `<div class="card sect-${ws.grp}"><div><h3><span class="sect-badge sect-${ws.grp}"><b>${esc(ws.letter)}</b><span>${esc(L.sect[ws.grp])}</span></span> ${esc(d.nom || (d.client && d.client.acp) || L.untitled)}</h3><small>${esc(sub)}${sub ? " · " : ""}${esc(L.dsApps(d.appareils.length))} · ${esc(L.dsRem(rem))} · ${esc(L.dsModified(fmtDate(d.modifieLe)))}</small></div>
       <div class="actions"><button class="btn primary" type="button" data-dopen="${esc(d.id)}">${esc(L.dsOpen)}</button><button class="btn ghost" type="button" data-ddup="${esc(d.id)}">${esc(L.dsDup)}</button><button class="btn ghost" type="button" data-dexp="${esc(d.id)}">${esc(L.dSaveFile)}</button><button class="btn ghost" type="button" data-ddel="${esc(d.id)}">${esc(L.dsDel)}</button></div></div>`; }).join("")
     : `<p class="muted">${esc(L.dsEmpty)}</p>`;
 }
@@ -23863,8 +23914,7 @@ async function migrateV1(){
   buildEffective();
   await migrateV1(); buildEffective();
   try { const pend = JSON.parse(localStorage.getItem("ac2:pending") || "null"); if (pend && validDossier(pend)) { const cur = (await DB.dossiers()).find(d => d.id === pend.id); if (!cur || String(pend.modifieLe) >= String(cur.modifieLe)) await DB.putDossier(sanitizeKeepId(pend)); await DB.set("lastDossier", pend.id); } localStorage.removeItem("ac2:pending"); } catch (e) {}
-  try { const lastId = await DB.get("lastDossier"), all = await DB.dossiers(); const last = all.find(d => d.id === lastId); S.dossier = last && validDossier(last) ? sanitizeDossier(last) : null; } catch (e) { S.dossier = null; }
-  if (!S.dossier) S.dossier = exampleDossier();
+  S.dossier = newDossier(); // v2.8 : chaque ouverture = feuille blanche ; les dossiers précédents restent dans « Mes dossiers »
   fillDossierForm();
   bindDossier(); bindDossiers(); bindRef(); bindCodesBar(); renderCodesBar();
   $$(".nav [data-view]").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
