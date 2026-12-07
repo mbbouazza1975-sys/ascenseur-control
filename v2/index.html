@@ -21651,7 +21651,7 @@ nl:{
 
 "use strict";
 /* ===================== Outils généraux ===================== */
-const APP_VERSION = "2.8 — 07/12/2026"; window.AC_VERSION = APP_VERSION;
+const APP_VERSION = "2.9 — 07/12/2026"; window.AC_VERSION = APP_VERSION;
 const REF_TYPE = "referentiel-ascenseur-control", PROPS_TYPE = "propositions-ascenseur-control", DOSSIER_TYPE = "dossier-ascenseur-control";
 /* L'intitulé d'offre GOA (avec prix) n'est PAS dans le code source : il vient du référentiel interne (règle 2i/104). */
 const GOA_INTITULE = typeof INITIAL_GOA_INTITULE !== "undefined" ? INITIAL_GOA_INTITULE : "";
@@ -22302,7 +22302,7 @@ function findConclusion(text){
   // « (CONCLUSION: B) » (BTV) : compte toujours, même pour une infraction répétée
   for (const mm of text.matchAll(/\((?:CONCLUSION|CONCLUSIE)\s*:\s*([A-ENTVX])(\d{0,2})\)/gi)) take(mm[1], mm[1] + (mm[2] || ""));
   // les autres formes ignorent les rappels d'un contrôle précédent
-  const L = text.split(/\n/), cur = L.filter(t => !/rappel|pr[ée]c[ée]dent|vorige|herinnering|historique/i.test(t)).join("\n");
+  const L = text.split(/\n/), cur = L.filter(t => !/rappel|pr[ée]c[ée]dent|vorige|herinnering|historique|en cas de|si la conclusion|lorsque la conclusion|in geval van|bij een conclusie|wanneer de conclusie/i.test(t)).join("\n");
   const NOT_WORD = "(?![’'\\/]|\\s+(?:r[ée]m[ée]dier|revoir|verhelpen|herstellen)\\b)";
   // « Conclusion : C6 », « Conclusie: B », « Besluit : C », « Conclusion du contrôle : D »
   for (const mm of cur.matchAll(new RegExp("\\b" + CONCL_WORD + "\\s*:\\s*([A-ENTVX])(\\d{0,2})\\b" + NOT_WORD, "gi"))) take(mm[1], mm[1] + (mm[2] || ""));
@@ -22523,10 +22523,12 @@ function analyseLines(lines, lang){
       : /^⟦[^⟧]+⟧/.test(b.raw) && /[■□]\s*$/.test(b.raw.split("\n")[0]) ? {st: /■\s*$/.test(b.raw.split("\n")[0]) ? "remedier" : "info", sure:true} // la case AM seule décide
       : /^⟦(Autre|Rem\.)\s/.test(b.raw) ? {st:"remedier", sure:false} // risques / remarques hors grille : à vérifier
       : statusOf(b.raw);
+    // « Note d'information » (Konhef) : simple information de l'organisme, jamais de travaux à chiffrer
+    if (b.ref === "Info" && stx.st === "info" && /konhef|kontroledienst/i.test(meta.organisme || "")) b.noCode = true;
     const rc = norm(b.body).match(/donne lieu a une conclusion\s+([a-ev])\b|geeft aanleiding tot (?:een )?conclusie\s+([a-ev])\b/);
     const remConcl = rc ? (rc[1] || rc[2]).toUpperCase() : (/^[A-E]\d{1,2}$/.test(String(b.ref).split(" ").pop()) ? String(b.ref).split(" ").pop()[0] : "");
     const rappel = b.rappels ? T[lang].rappelsN(b.rappels) : (b.body.match(/\((?:rappel|herinnering)[^)]*\)/i) || [""])[0];
-    let rec = recognise(b.ref, b.body, lang);
+    let rec = b.noCode ? {source:"none", code:"", zone:"ZZZ", e:"", s:"", intitule:"", conf:"certain", alts:[], warn:[]} : recognise(b.ref, b.body, lang);
     if (b.kind === "rem" && rec.source === "none" && meta.echeanceDepassee && meta.echeance && norm(b.body).includes(meta.echeance)) rec = {...rec, e:T[lang].linkedInf(meta.echeance), zone:"GEN", linked:true};
     if (/demontrer/.test(norm(b.body)) && /declaration de conformite/.test(norm(b.body))) rec = {...rec, code:"", conf:"verifier", source:"none", alts:[...new Set([rec.code, ...(rec.alts || [])].filter(Boolean))],
       e: lang === "nl" ? "Het verslag vraagt enkel te bewijzen dat het bestaande onderdeel een veiligheidscomponent is (EG-conformiteitsverklaring): administratief, geen werk." : "Le rapport demande seulement de prouver que l'élément existant est un composant de sécurité (déclaration de conformité CE) : démarche documentaire, pas de travaux.",
@@ -23043,6 +23045,16 @@ async function analyze(){
   try { await analyzeInner(); }
   catch (e) { const b = $("#analyze"); b.disabled = false; b.innerHTML = `<span>${esc(T[S.lang].analyze)}</span>`; showMsg(T[S.lang].analyzeErr + " " + (e && e.message || e), "crit"); if (window.acShowError) window.acShowError("Analyse : " + (e && (e.stack || e.message) || e)); }
 }
+/* Un PDF qui contient plusieurs ascenseurs, chacun sur ses pages (Konhef, BTV…) : un groupe de lignes par n° de fabrication */
+const FAB_RX = /\b(?:no\.?\s*fabr\.?|n[°o]\s*(?:de\s*)?fabrication|num\.?\s*de\s*fabrication|fabricatienummer|fabr\.?\s*nr\.?|appareil\s*\/\s*install\.?\s*id)\s*:?\s*([A-Z0-9][A-Z0-9-]{3,})/i;
+function liftGroups(lines){
+  const pages = [...new Set(lines.map(l => l.p).filter(p => p !== "" && p !== undefined))]; if (pages.length < 2) return null;
+  const fabOf = p => { for (const l of lines) if (l.p === p) { const t = l.t.replace(/^\s*(?:\d+\.\s*)?/, ""), m = t.match(FAB_RX); if (m && m.index === 0) return m[1].toUpperCase(); } return ""; }; // n° en tête de ligne (fiche), jamais cité dans une remarque
+  const groups = []; let cur = null;
+  pages.forEach(p => { const f = fabOf(p); if (!cur || (f && f !== cur.fab)) { if (cur && !cur.fab && f) cur.fab = f; else { cur = {fab: f, pages: []}; groups.push(cur); } } cur.pages.push(p); });
+  const real = groups.filter(g => g.fab); if (new Set(real.map(g => g.fab)).size < 2) return null;
+  return groups.map(g => ({fab: g.fab, lines: lines.filter(l => g.pages.includes(l.p))}));
+}
 async function analyzeInner(){
   const lang = $("#outlang").value;
   if (S.dossier.exemple) { S.dossier = newDossier(); S.appIdx = 0; fillDossierForm(); fillAppForm(); $("#outlang").value = lang; curApp().outLang = lang; } // ne jamais analyser dans l'exemple fictif
@@ -23061,7 +23073,9 @@ async function analyzeInner(){
     } else S.ocrDone = false;
     const pasted = $("#paste").value;
     if (pasted.trim()) lines = lines.concat(pasted.split(/\r?\n/).map(t => ({t, p:""})));
-    res = analyseLines(lines, lang);
+    var groups = S.file ? liftGroups(lines) : null, extra = [];
+    if (groups) { res = analyseLines(groups[0].lines, lang); extra = groups.slice(1).map(g => analyseLines(g.lines, lang)); res.pages = new Set(lines.map(l => l.p)).size; }
+    else res = analyseLines(lines, lang);
     if (S.ocrDone) res.meta.lectureScan = "1";
   } catch (e) { btn.innerHTML = label; refreshBtn(); showMsg(L.pdfErr + " (" + (e && e.message || e) + ")", "crit"); return; }
   btn.innerHTML = label; refreshBtn();
@@ -23090,6 +23104,17 @@ async function analyzeInner(){
   else if (!a.driveManuel) a.entrainement = "auto";
   const lifts = (res.meta.fiche && res.meta.fiche.lifts) || [];
   let multi = "";
+  if (extra.length) { // un appareil par ascenseur du PDF, chacun avec SA conclusion et SES remarques
+    if (res.meta.appareil) a.numero = res.meta.appareil;
+    const dup = S.dossier.appareils.find(x => x !== a && x.numero && x.numero === res.meta.appareil); // relance depuis un autre onglet : le 1er ascenseur reprend son propre onglet
+    if (dup) { const keep = {meta:a.meta, rows:a.rows, check:a.check, numero:a.numero}; Object.assign(dup, {meta:res.meta, rows:res.rows, check:res.check, outLang:lang, fichier:a.fichier, analyseLe:a.analyseLe, texteClient:""});
+      if (previous) Object.assign(a, previous, {numero: previous.meta && previous.meta.appareil || ""}); else S.dossier.appareils.splice(S.dossier.appareils.indexOf(a), 1); a = dup; S.appIdx = S.dossier.appareils.indexOf(dup); }
+    extra.forEach(r2 => { const f2 = r2.meta.fiche || {}; let n = S.dossier.appareils.find(x => x !== a && x.numero && x.numero === r2.meta.appareil);
+      if (!n) { n = newApp(); S.dossier.appareils.push(n); }
+      Object.assign(n, {meta:r2.meta, rows:r2.rows, check:r2.check, outLang:lang, fichier:a.fichier, analyseLe:a.analyseLe, texteClient:"", numero: r2.meta.appareil || n.numero, nom: n.nom || titleCase(f2.nomApp || f2.batiment || "").slice(0, 60)});
+      if (f2.drive && f2.drive !== "hydro" && !n.driveManuel) n.entrainement = f2.drive; });
+    multi = L.multiApps(extra.length + 1, [res.meta.appareil, ...extra.map(r2 => r2.meta.appareil)].filter(Boolean).join(", ") + " — " + [res, ...extra].map(r2 => (r2.meta.appareil || "?") + " : " + (r2.meta.conclusionCode || r2.meta.conclusion || "?")).join(" ; "));
+  }
   if (lifts.length > 1 && S.dossier.appareils.length === 1) {
     const own = (r, num) => { const m = norm(r.texte).match(/ascenseurs?\s+(\d{3,5})\b/); return !m || num.startsWith(m[1]); };
     const base = {meta:res.meta, check:res.check, outLang:lang, fichier:a.fichier, analyseLe:a.analyseLe, entrainement:a.entrainement};
@@ -23248,7 +23273,7 @@ function renderVerdict(){
   el.innerHTML = `<div class="vd-q">${esc(T[S.lang].vdTitle)}</div><div class="vd-a">${esc(v.title)}</div><div class="vd-why">${esc(v.why)}</div><a class="vd-link" href="#client-text-panel">${esc(T[S.lang].ctTitle)} ↓</a>`;
 }
 /* ---------- Texte explicatif pour le client & impression (v2.7) ---------- */
-const shortTxt = (t, n = 170) => { t = String(t || "").replace(/^(?:Inscriptions obligatoires|Risque grave – mesures immédiates|Modernisation nécessaire|Avis|Verplichte opschriften|Ernstig risico – onmiddellijke maatregelen|Modernisering nodig|Advies)\s:\s/, "").split(/\n(?!\s*-\s)/)[0].replace(/\s+/g, " ").trim(); const i = t.search(/[.;](\s|$)/); if (i > 25 && i < n) t = t.slice(0, i + 1); if (t.length > n) { t = t.slice(0, n); t = t.slice(0, Math.max(t.lastIndexOf(" "), 40)).replace(/[\s,;:–-]+$/, "") + "…"; } return t; };
+const shortTxt = (t, n = 170) => { t = String(t || "").replace(/^(?:Inscriptions obligatoires|Risque grave – mesures immédiates|Modernisation nécessaire|Avis|Verplichte opschriften|Ernstig risico – onmiddellijke maatregelen|Modernisering nodig|Advies)\s:\s/, "").split(/\n(?!\s*-\s)/)[0].replace(/\s+/g, " ").trim(); const i = t.search(/\.(\s|$)/); if (i > 25 && i < n) t = t.slice(0, i + 1); if (t.length > n) { t = t.slice(0, n); t = t.slice(0, Math.max(t.lastIndexOf(" "), 40)).replace(/[\s,;:–-]+$/, "") + "…"; } return t; };
 const forClient = t => String(t || "").replace(/\s*[—–-]\s*code[^.]*$/i, "").replace(/\s*\((?:codes?\s*)?(?:DR|MR|GR|M)\d{4}[^)]*\)/g, "").replace(/\s*\((?:sous-traitance|onderaanneming)\)/gi, "").replace(/\s*\bcodes?\s+(?:DR|MR|GR)\d{4}\b/gi, "").replace(/\s{2,}/g, " ").replace(/\s+([.,;])/g, "$1").trim();
 const cap1 = t => t ? t[0].toUpperCase() + t.slice(1) : t;
 function clientText(apps, lang){
@@ -23265,7 +23290,7 @@ function clientText(apps, lang){
       P.push(`Objet : ${ar ? "analyse de risques" : "rapport de contrôle"} de votre ascenseur${app ? " " + app : ""}${lieu ? " – " + lieu : ""}`);
       P.push(`Madame, Monsieur,`);
       { const v = verdictTxt(a, "fr"); P.push(`En bref : ${ {stop:"l'ascenseur ne peut plus être utilisé pour le moment.", urgent:"l'ascenseur peut encore fonctionner, mais certains points demandent une intervention immédiate.", go:"l'ascenseur peut continuer à fonctionner normalement.", goFix:"l'ascenseur peut continuer à fonctionner, mais des travaux de mise en conformité sont nécessaires.", unk:"nous devons encore vérifier la conclusion exacte du rapport."}[v.k] }`); }
-      P.push(`${dt ? "Le " + dt + ", " : ""}${org} a ${ar ? "réalisé l'analyse de risques" : "contrôlé"} de l'ascenseur${lieu ? " situé " + lieu : ""}. Voici, en clair, ce que contient ce rapport${m.organisme ? "" : ""}.`);
+      P.push(`${dt ? "Le " + dt + ", " : ""}${org} a ${ar ? "réalisé l'analyse de risques de" : "contrôlé"} l'ascenseur${lieu ? " situé " + lieu : ""}. Voici, en clair, ce que contient ce rapport${m.organisme ? "" : ""}.`);
       if (ar) P.push(`Une analyse de risques compare l'ascenseur aux règles de sécurité actuelles (arrêté royal du 9 mars 2003). Elle ne dit pas que l'appareil est en panne : elle liste ce qu'il faut moderniser pour atteindre le niveau de sécurité exigé aujourd'hui. Le rapport relève ${rem.length} point${rem.length > 1 ? "s" : ""} à mettre en ordre${rows.length > rem.length ? ` et ${rows.length - rem.length} avis (recommandation${rows.length - rem.length > 1 ? "s" : ""})` : ""}.`);
       else if (s.grp === "stop") P.push(`Conclusion du rapport : l'organisme estime que l'ascenseur ne peut plus être utilisé tant que les points ci-dessous ne sont pas corrigés.${m.conclusionTexte || m.arretTexte ? " Le rapport précise : « " + (m.conclusionTexte || m.arretTexte) + " »" : ""}`);
       else if (s.grp === "b") P.push(`Conclusion du rapport : l'ascenseur peut rester en service, mais ${rem.length} point${rem.length > 1 ? "s doivent" : " doit"} être corrigé${rem.length > 1 ? "s" : ""} avant la prochaine visite de l'organisme.`);
@@ -23275,7 +23300,7 @@ function clientText(apps, lang){
       if (m.alerteAttest) P.push(`Le rapport indique aussi qu'aucune attestation de régularisation n'a encore été délivrée pour cet ascenseur.`);
       if (rows.length) { P.push(`Les points relevés (texte du rapport entre guillemets) :`); rows.forEach((r, k) => P.push(`${k + 1}. ${prioOf(r, a) === 1 && ar ? "[Risque grave] " : r.statut === "surveiller" ? "[Avis] " : ""}« ${shortTxt(r.texte, 200)} »${r.explication ? "\n   Pourquoi : " + forClient(shortTxt(r.explication, 240)) : ""}${r.solution ? "\n   Solution : " + cap1(forClient(shortTxt(r.solution, 220))) : ""}`)); }
       const nc = rem.filter(r => !r.code);
-      P.push(`Prochaines étapes :\n- nous vous remettons une offre pour les travaux de mise en conformité${d.refOffre ? " (réf. " + d.refOffre + ")" : ""} ; si certains points n'en font pas partie, nous vous l'indiquerons clairement ;\n- une fois les travaux terminés, l'organisme de contrôle revient vérifier l'ascenseur${ar ? " et délivre l'attestation de régularisation" : " et lève les remarques"}.${nc.length ? "\nCertains points (n° " + nc.map(r => rows.indexOf(r) + 1).join(", ") + ") demandent une vérification sur place ou relèvent du bâtiment ; nous en parlerons ensemble." : ""}`);
+      if (!rem.length) P.push(`Aucun travail n'est demandé par le rapport : l'ascenseur reste simplement suivi lors des entretiens et des prochains contrôles.`); else P.push(`Prochaines étapes :\n- nous vous remettons une offre pour les travaux de mise en conformité${d.refOffre ? " (réf. " + d.refOffre + ")" : ""} ; si certains points n'en font pas partie, nous vous l'indiquerons clairement ;\n- une fois les travaux terminés, l'organisme de contrôle revient vérifier l'ascenseur${ar ? " et délivre l'attestation de régularisation" : " et lève les remarques"}.${nc.length ? "\nCertains points (n° " + nc.map(r => rows.indexOf(r) + 1).join(", ") + ") demandent une vérification sur place ou relèvent du bâtiment ; nous en parlerons ensemble." : ""}`);
       P.push(`Je reste à votre disposition pour toute question ou pour une visite sur place.\n\nBien cordialement,${nom ? "\n" + nom : ""}`);
     } else {
       P.push(`Betreft: ${ar ? "risicoanalyse" : "keuringsverslag"} van uw lift${app ? " " + app : ""}${lieu ? " – " + lieu : ""}`);
@@ -23289,7 +23314,7 @@ function clientText(apps, lang){
       if (urg.length && ar) P.push(`${urg.length} van deze punten ${urg.length > 1 ? "zijn" : "is"} een ernstig risico: het organisme vraagt onmiddellijke maatregelen.`);
       if (m.echeance && m.echeanceDepassee) P.push(`Voor een lift van deze leeftijd moesten de moderniseringswerken klaar zijn op ${m.echeance}. Die termijn is verstreken.`);
       if (rows.length) { P.push(`De vastgestelde punten (tekst van het verslag tussen aanhalingstekens):`); rows.forEach((r, k) => P.push(`${k + 1}. ${prioOf(r, a) === 1 && ar ? "[Ernstig risico] " : r.statut === "surveiller" ? "[Advies] " : ""}« ${shortTxt(r.texte, 200)} »${r.explication ? "\n   Waarom: " + forClient(shortTxt(r.explication, 240)) : ""}${r.solution ? "\n   Oplossing: " + cap1(forClient(shortTxt(r.solution, 220))) : ""}`)); }
-      P.push(`Volgende stappen:\n- wij bezorgen u een offerte voor de conformiteitswerken${d.refOffre ? " (ref. " + d.refOffre + ")" : ""}; punten die er niet in zitten, melden we u duidelijk;\n- na de werken komt het keuringsorganisme de lift opnieuw controleren${ar ? " en levert het regularisatieattest af" : ""}.`);
+      if (!rem.length) P.push(`Het verslag vraagt geen werken: de lift wordt gewoon verder opgevolgd bij het onderhoud en de volgende keuringen.`); else P.push(`Volgende stappen:\n- wij bezorgen u een offerte voor de conformiteitswerken${d.refOffre ? " (ref. " + d.refOffre + ")" : ""}; punten die er niet in zitten, melden we u duidelijk;\n- na de werken komt het keuringsorganisme de lift opnieuw controleren${ar ? " en levert het regularisatieattest af" : ""}.`);
       P.push(`Voor vragen of een bezoek ter plaatse sta ik tot uw beschikking.\n\nMet vriendelijke groeten,${nom ? "\n" + nom : ""}`);
     }
     out.push((apps.length > 1 ? "— " + appName(a, i) + " —\n\n" : "") + P.join("\n\n"));
@@ -23314,7 +23339,7 @@ function printTable(){
   const body = apps.map(({a, i}) => {
     const m = a.meta || {}, s = sectOf(a), fi = m.fiche || {};
     const info = [appName(a, i), m.organisme, fi.refRapport || c.refRapport, m.date_rapport, isAR(a) && !m.conclusion ? L.arBanner(a.rows.filter(r => r.statut === "remedier").length) : `${L.sectConcl} ${m.conclusionCode || s.letter} — ${L.sect[s.grp]}`].filter(Boolean).join(" · ");
-    const rows = a.rows.map((r, k) => `<tr class="pr-${r.statut}${prioOf(r, a) === 1 ? " pr-p1" : ""}"><td>${k + 1}${r.ref && String(r.ref) !== String(k + 1) ? `<br><small>${esc(r.ref)}</small>` : ""}</td><td>${esc(L.prio[r.statut] || "")}</td><td>${esc(r.texte)}</td><td>${esc(r.explication || "")}</td><td>${esc(r.solution || "")}</td><td class="mono"><b>${esc(r.code || "—")}</b></td><td>${esc(r.code ? rowLabel(r, lang) : L.noCode)}</td><td>${r.include ? esc(L.yes) : esc(L.no)}</td></tr>`).join("");
+    const rows = a.rows.map((r, k) => `<tr class="pr-${r.statut}${prioOf(r, a) === 1 ? " pr-p1" : ""}"><td>${k + 1}${r.ref && String(r.ref) !== String(k + 1) ? `<br><small>${esc(r.ref)}</small>` : ""}</td><td>${esc(L.prio[r.statut] || "")}</td><td>${esc(r.texte)}</td><td>${esc(r.explication || "")}</td><td>${esc(r.solution || "")}</td><td class="mono"><b>${esc(r.code || "—")}</b></td><td>${esc(r.code ? rowLabel(r, lang) : r.statut === "info" ? "—" : L.noCode)}</td><td>${r.include ? esc(L.yes) : esc(L.no)}</td></tr>`).join("");
     const rec = recapData([{a, i}]), nums = e => a.rows.map((r, k) => r.include && r.code === e.code && rowLabel(r, lang) === e.lib ? k + 1 : null).filter(Boolean).join(", ");
     const nc = a.rows.map((r, k) => ({r, k})).filter(x => x.r.statut === "remedier" && (!x.r.code || !x.r.include));
     const vd = verdictTxt(a, lang);
@@ -23391,7 +23416,7 @@ async function exportDocx(){
   children.push(...kvTable(L.docClient, clientPairs(lang)));
   if (apps.length > 1) { const w = dossierSect({appareils: apps.map(x => x.a)}); children.push(P(`${L.clWorst} : ${w.letter} — ${L.sect[w.grp]}`, {bold:true, color:(SC[w.grp] || ["5B6672"])[0], before:120})); }
   apps.forEach(({a, i}) => {
-    const rows = sortedRows(a, a.rows.filter(r => r.include || r.statut !== "info"));
+    const rows = sortedRows(a, a.rows.slice()); // toutes les lignes du rapport, notes comprises
     if (apps.length > 1 || a.nom || a.numero) children.push(P(appName(a, i), {size:24, bold:true, color:BLUE, before:240, keepNext:true}));
     { const vd = verdictTxt(a, lang); children.push(P(`${L.vdTitle} ${vd.title}`, {size:22, bold:true, color: vd.k === "stop" ? "B3261E" : vd.k === "urgent" ? "E8610A" : vd.k === "unk" ? "5B6672" : "2E7D32", keepNext:true}), P(vd.why, {size:18, keepNext:true})); }
     children.push(banner({...sectOf(a), code:(a.meta || {}).conclusionCode, texte:((a.meta || {}).conclusionTexte ? (a.meta.conclusionTexte + (a.meta.conclusionSource === "type" ? " (" + L.conclType + ")" : "")) : (a.meta || {}).arretTexte)}), P("", {size:8}));
