@@ -342,6 +342,30 @@ tbody tr.grp th{text-align:left;background:var(--bg);padding:8px 10px;font-size:
 .prio-banner.sect-stop .pb-alert{font-size:15px;line-height:1.3;padding:8px 12px;white-space:normal}
 .prio-banner.sect-stop .pb-letter{background:var(--sect-stop);color:#fff}
 .sr-banner.sect-stop{border-width:3px}
+#print-area{display:none}
+#print-area .pr-hint{color:#555;font-style:italic;margin:4px 0}
+@media print{html,body.printing{background:#fff !important}}
+@media print{
+ @page{size:A4 landscape;margin:10mm}
+ body.printing > *:not(#print-area){display:none !important}
+ body.printing #print-area{display:block;font-family:Arial,sans-serif;font-size:9pt;color:#000}
+ #print-area h1{font-size:15pt;color:#E8610A;margin:0 0 6px}
+ #print-area h2{font-size:11pt;color:#1F3864;border-bottom:2px solid #1F3864;margin:12px 0 6px;padding-bottom:3px}
+ #print-area h2.pr-stop{color:#B3261E;border-color:#B3261E}
+ #print-area h3{font-size:10pt;color:#1F3864;margin:10px 0 4px}
+ #print-area .pr-meta{display:flex;flex-wrap:wrap;gap:4px 18px;margin-bottom:8px}
+ #print-area table.pr-t{width:100%;border-collapse:collapse;table-layout:fixed}
+ #print-area .pr-t th{background:#1F3864;color:#fff;text-align:left;padding:4px;font-size:8.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #print-area .pr-t td{border:1px solid #9aa3ad;padding:4px;vertical-align:top;word-wrap:break-word}
+ #print-area .pr-t th:nth-child(1){width:5%} #print-area .pr-t th:nth-child(2){width:8%} #print-area .pr-t th:nth-child(3){width:24%} #print-area .pr-t th:nth-child(4){width:20%} #print-area .pr-t th:nth-child(5){width:20%} #print-area .pr-t th:nth-child(6){width:7%} #print-area .pr-t th:nth-child(7){width:11%} #print-area .pr-t th:nth-child(8){width:5%}
+ #print-area .pr-recap th:nth-child(1){width:11%} #print-area .pr-recap th:nth-child(2){width:45%} #print-area .pr-recap th:nth-child(3){width:14%} #print-area .pr-recap th:nth-child(4){width:30%}
+ #print-area tr{break-inside:avoid}
+ #print-area tr.pr-p1 td{background:#FBE9E7;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #print-area tr.pr-surveiller td,#print-area tr.pr-info td{color:#444}
+ #print-area .pr-break{break-after:page}
+ #print-area .pr-foot{margin-top:10px;color:#666;font-size:8pt}
+ #print-area .pr-letter{font-size:11pt;line-height:1.5;max-width:180mm}
+}
 </style>
 </head>
 <body>
@@ -570,6 +594,7 @@ tbody tr.grp th{text-align:left;background:var(--bg);padding:8px 10px;font-size:
         <button id="x-docx" class="btn" type="button"><span data-i18n="xDocx"></span></button>
         <button id="x-xlsx" class="btn" type="button"><span data-i18n="xXlsx"></span></button>
         <button id="x-copy" class="btn" type="button"><span data-i18n="xCopy"></span></button>
+        <button id="x-print" class="btn" type="button"><span data-i18n="xPrint"></span></button>
         <button id="learn-all" class="btn ghost" type="button" data-i18n="learnAll"></button>
         <button id="add-row" class="btn ghost" type="button" data-i18n="addRow"></button>
       </div>
@@ -598,7 +623,21 @@ tbody tr.grp th{text-align:left;background:var(--bg);padding:8px 10px;font-size:
       <div id="recap"></div>
     </div>
   </section>
+
+  <section class="panel" id="client-text-panel">
+    <div class="toolbar">
+      <h2 style="margin:0" data-i18n="ctTitle"></h2>
+      <div class="actions">
+        <button id="ct-regen" class="btn ghost" type="button" data-i18n="ctRegen"></button>
+        <button id="ct-copy" class="btn" type="button" data-i18n="ctCopy"></button>
+        <button id="ct-print" class="btn" type="button" data-i18n="ctPrint"></button>
+      </div>
+    </div>
+    <p class="muted" data-i18n="ctHint"></p>
+    <textarea id="client-text" rows="18" spellcheck="true" style="width:100%;font:inherit;line-height:1.5"></textarea>
+  </section>
 </main>
+<div id="print-area" aria-hidden="true"></div>
 
 <!-- ========== MES DOSSIERS ========== -->
 <main id="v-dossiers" class="view hidden">
@@ -21254,15 +21293,15 @@ const KB_THEMES = [
 ["interphonie","TEL","DR6306","certain","interphonie;intercom;salle des machines et la cabine;machinerie et la cabine;communication entre la salle des machines","intercom;machinekamer en de kooi;machinekamer en kooi;communicatie tussen machinekamer","Le technicien qui effectue une manœuvre de secours en salle des machines doit pouvoir communiquer avec la cabine.","Installer une interphonie entre la salle des machines (poste de manœuvre de secours) et la cabine.","De technieker die vanuit de machinekamer een noodmanoeuvre uitvoert, moet met de kooi kunnen communiceren.","Een intercom plaatsen tussen de machinekamer (noodbedieningspost) en de kooi."],
 ["zone_deverr","CAB","DR0801","certain","zone de deverrouillage;zone de deblocage;indication de la position de la cabine;voyant de zone;zone de porte","ontgrendelingszone;ontgrendelzone;aanduiding van de kooipositie;deurzone;verklikkerlamp ontgrendelingszone","Lors d'une évacuation, le sauveteur doit savoir que la cabine se trouve dans la zone de déverrouillage avant d'ouvrir les portes, sinon risque de chute dans la gaine.","Installer une détection de zone de porte avec voyant visible depuis le poste de manœuvre de secours.","Bij een evacuatie moet de redder weten dat de kooi zich in de ontgrendelingszone bevindt voor hij de deuren opent, anders valgevaar in de schacht.","Een deurzonedetectie met verklikker plaatsen, zichtbaar vanaf de noodbedieningspost."],
 ["ventil_sdm","SDM","DR9503","certain","ventilation de la salle des machines;aeration de la salle des machines;ventilation insuffisante;temperature salle des machines;aeration du local","verluchting machinekamer;ventilatie machinekamer;onvoldoende verluchting;temperatuur machinekamer","Une salle des machines mal ventilée fait monter la température, ce qui use le moteur, l'huile et l'électronique de commande et peut provoquer des pannes.","Placer une ventilation adaptée (grille et/ou extracteur thermostaté) dans la salle des machines.","Een slecht verluchte machinekamer warmt op; dat verslijt motor, olie en sturing en kan storingen veroorzaken.","Een aangepaste verluchting (rooster en/of thermostatische ventilator) plaatsen in de machinekamer."],
-["objets_gaine","GAI","DR0000","certain","objets etrangers;objets dans la gaine;materiel etranger;stockage dans la gaine;dechets dans la gaine;objets etrangers a l'installation","vreemde voorwerpen;voorwerpen in de schacht;opslag in de schacht;afval in de schacht;vreemd aan de installatie","La gaine ne peut contenir que les équipements de l'ascenseur. Des objets étrangers gênent l'intervention et peuvent provoquer des dégâts ou un incendie.","Évacuer les objets étrangers de la gaine (nettoyage de l'installation si nécessaire, code GR9154).","De schacht mag enkel liftuitrusting bevatten. Vreemde voorwerpen hinderen interventies en kunnen schade of brand veroorzaken.","De vreemde voorwerpen uit de schacht verwijderen (indien nodig reiniging van de installatie, code GR9154)."],
-["barriere","POR","DR3700","probable","barriere immaterielle;rideau lumineux;cellule photoelectrique;barriere toute hauteur;detection d'obstacle;protection de fermeture;coincement entre les portes;rideau de securite electronique;rideau de securite","lichtgordijn;fotocel;lichtscherm;over de volledige hoogte;obstakeldetectie;beknelling tussen de deuren","Une personne qui entre ou sort pendant la fermeture des portes doit être détectée sur toute la hauteur pour éviter d'être heurtée ou coincée.","Installer une barrière immatérielle toute hauteur sur la porte de cabine.","Een persoon die tijdens het sluiten van de deuren in- of uitstapt, moet over de volledige hoogte gedetecteerd worden om stoten of beknellen te vermijden.","Een lichtgordijn over de volledige hoogte plaatsen op de kooideur."],
+["objets_gaine","GAI","DR0000","certain","objets etrangers;objets dans la gaine;materiel etranger;stockage dans la gaine;dechets dans la gaine;objets etrangers a l'installation;corps etrangers;canalisations dans la gaine","vreemde voorwerpen;voorwerpen in de schacht;opslag in de schacht;afval in de schacht;vreemd aan de installatie","La gaine ne peut contenir que les équipements de l'ascenseur. Des objets étrangers gênent l'intervention et peuvent provoquer des dégâts ou un incendie.","Évacuer les objets étrangers de la gaine (nettoyage de l'installation si nécessaire, code GR9154).","De schacht mag enkel liftuitrusting bevatten. Vreemde voorwerpen hinderen interventies en kunnen schade of brand veroorzaken.","De vreemde voorwerpen uit de schacht verwijderen (indien nodig reiniging van de installatie, code GR9154)."],
+["barriere","POR","DR3700","probable","barriere immaterielle;rideau lumineux;cellule photoelectrique;barriere toute hauteur;detection d'obstacle;protection de fermeture;coincement entre les portes;rideau de securite electronique;rideau de securite;cable casse aux rideaux de securite;rideaux de securite","lichtgordijn;fotocel;lichtscherm;over de volledige hoogte;obstakeldetectie;beknelling tussen de deuren","Une personne qui entre ou sort pendant la fermeture des portes doit être détectée sur toute la hauteur pour éviter d'être heurtée ou coincée.","Installer une barrière immatérielle toute hauteur sur la porte de cabine.","Een persoon die tijdens het sluiten van de deuren in- of uitstapt, moet over de volledige hoogte gedetecteerd worden om stoten of beknellen te vermijden.","Een lichtgordijn over de volledige hoogte plaatsen op de kooideur."],
 ["porte_cabine","CAB","DR4000","probable","absence de porte de cabine;cabine sans porte;acces cabine sans porte;paroi de gaine lisse","geen kooideur;kooi zonder deur;kooitoegang zonder deur;gladde schachtwand","Sans porte de cabine, les passagers peuvent toucher la paroi de gaine en mouvement et se blesser (coincement, cisaillement).","Installer une porte de cabine automatique (porte complète avec opérateur).","Zonder kooideur kunnen passagiers de bewegende schachtwand raken en zich verwonden (bekneling, afschuiving).","Een automatische kooideur plaatsen (volledige deur met deuraandrijving)."],
 ["operateur","CAB","DR4105","probable","operateur de porte;moteur de porte;fermeture brutale;vitesse de fermeture;energie cinetique;force de fermeture","deuroperator;deuraandrijving;deurmotor;sluitsnelheid;kinetische energie;sluitkracht te hoog","Les portes se ferment avec une force ou une vitesse trop élevée, avec un risque de blessure pour les utilisateurs.","Remplacer ou régler l'opérateur de porte de cabine pour limiter la force et la vitesse de fermeture.","De deuren sluiten met te veel kracht of snelheid, met kans op verwonding van de gebruikers.","De deuraandrijving van de kooideur vervangen of afregelen om sluitkracht en -snelheid te beperken."],
 ["serrure","POR","DR5103","probable","serrure de porte paliere;verrouillage des portes palieres;dispositif de verrouillage;porte paliere peut etre ouverte;serrure de la porte paliere","deurslot;vergrendeling van de overloopdeuren;overloopdeur kan geopend worden;slot van de overloopdeur;vergrendeling van de overloopdeur","Une porte palière doit rester verrouillée tant que la cabine n'est pas à l'étage, sinon risque de chute dans la gaine.","Remplacer les serrures / dispositifs de verrouillage des portes palières concernées (DR5103 = portes palières manuelles ; pour des portes palières automatiques, vérifier MR5103 « Serrure de porte palière »).","Een overloopdeur moet vergrendeld blijven zolang de kooi niet op de verdieping staat, anders valgevaar in de schacht.","De sloten / vergrendelingen van de betrokken overloopdeuren vervangen (DR5103 = manuele overloopdeuren; bij automatische overloopdeuren MR5103 nagaan)."],
 ["contact_porte","POR","DR2226","probable","contact de porte;contact de securite de porte;contact de verrouillage;pontage;shunt","deurcontact;veiligheidscontact deur;vergrendelingscontact;overbrugging","Le contact de sécurité de porte doit couper la manœuvre dès qu'une porte s'ouvre. Un contact défectueux permet de rouler porte ouverte.","Remplacer le(s) contact(s) de sécurité de porte défectueux et contrôler la chaîne de sécurité.","Het veiligheidscontact van de deur moet de besturing onderbreken zodra een deur opengaat. Een defect contact laat rijden met open deur toe.","Het (de) defecte deurcontact(en) vervangen en de veiligheidsketen nazien."],
 ["tablier_cab","CAB","DR3702","probable","tablier de cabine;garde-pieds de cabine;chasse-pied de cabine;tole chasse-pied cabine;seuil de cabine protection","kooischort;voetbeschermer kooi;kooidorpelscherm;schort onder de kooidorpel","Lors d'une évacuation avec la cabine au-dessus du niveau, le vide sous le seuil de cabine expose à une chute dans la gaine.","Installer ou prolonger le tablier (chasse-pied) sous le seuil de cabine à la hauteur réglementaire.","Bij een evacuatie met de kooi boven het vloerniveau is er onder de kooidorpel valgevaar in de schacht.","Een kooischort onder de kooidorpel plaatsen of verlengen tot de reglementaire hoogte."],
 ["tablier_pal","POR","DR2259","probable","tole chasse-pied palier;garde-pieds palier;chasse-pied palier","voetbeschermer overloop;schort overloop","Le vide entre le seuil palier et la gaine présente un risque de coincement du pied ou de chute.","Installer une tôle chasse-pied au palier concerné.","De opening tussen de overloopdorpel en de schacht geeft kans op beknelling van de voet of vallen.","Een voetbeschermplaat plaatsen op de betrokken overloop."],
-["balustrade","CAB","DR3300","probable","balustrade sur le toit;garde-corps sur le toit de cabine;garde-corps toit de cabine;protection contre la chute sur le toit","balustrade op het kooidak;leuning op het kooidak;valbeveiliging kooidak","Le technicien qui travaille sur le toit de cabine risque de tomber dans la gaine s'il n'y a pas de garde-corps.","Installer une balustrade réglementaire sur le toit de cabine.","De technieker die op het kooidak werkt, kan in de schacht vallen als er geen balustrade is.","Een reglementaire balustrade plaatsen op het kooidak."],
+["balustrade","CAB","DR3300","probable","balustrade sur le toit;garde-corps sur le toit de cabine;garde-corps toit de cabine;protection contre la chute sur le toit;protection contre la chute est manquante sur le toit;protection contre la chute sur le toit de la cabine","balustrade op het kooidak;leuning op het kooidak;valbeveiliging kooidak","Le technicien qui travaille sur le toit de cabine risque de tomber dans la gaine s'il n'y a pas de garde-corps.","Installer une balustrade réglementaire sur le toit de cabine.","De technieker die op het kooidak werkt, kan in de schacht vallen als er geen balustrade is.","Een reglementaire balustrade plaatsen op het kooidak."],
 ["inspection_toit","CAB","DR3310","probable","boitier d'inspection;boite d'inspection toit;commande d'inspection;manoeuvre d'inspection;boite a boutons d'inspection","inspectiekast;inspectiebediening;inspectiedrukknopkast;inspectiesturing","Le technicien doit pouvoir commander la cabine en vitesse réduite depuis le toit, avec arrêt d'urgence, pour travailler en sécurité.","Installer un boîtier d'inspection réglementaire sur le toit de cabine (marche/arrêt, montée/descente, arrêt d'urgence).","De technieker moet de kooi vanaf het dak traag kunnen bedienen, met noodstop, om veilig te werken.","Een reglementaire inspectiekast op het kooidak plaatsen (aan/uit, op/neer, noodstop)."],
 ["stop_cuvette","CUV","DR3311","probable","arret d'urgence en cuvette;arret d'urgence cuvette;dispositif d'arret en cuvette;interrupteur d'arret;stop en cuvette","noodstop in de put;noodstop put;stopschakelaar put;stopinrichting","Le technicien qui descend en cuvette doit pouvoir immobiliser l'ascenseur depuis l'accès, avant d'y entrer.","Installer un dispositif d'arrêt d'urgence en cuvette accessible depuis la porte palière inférieure.","De technieker die in de put afdaalt, moet de lift vanaf de toegang kunnen stilleggen voor hij binnengaat.","Een noodstop in de put plaatsen, bereikbaar vanaf de onderste overloopdeur."],
 ["inspection_cuv","CUV","DR9100","probable","boitier d'inspection en cuvette;boite d'inspection en cuvette;inspection depuis la cuvette","inspectiekast in de put;inspectiebediening put","Le technicien doit pouvoir déplacer la cabine en inspection depuis la cuvette pour certains travaux.","Installer un boîtier d'inspection en cuvette.","De technieker moet de kooi vanuit de put in inspectie kunnen verplaatsen voor bepaalde werken.","Een inspectiekast in de put plaatsen."],
@@ -21303,7 +21342,11 @@ const KB_THEMES = [
 ["differentiel","GEN","MR9319","probable","differentiel;protection differentielle;disjoncteur differentiel;30 ma","verliesstroomschakelaar;differentieelschakelaar;30 ma","Les circuits d'éclairage et de prises doivent être protégés par un différentiel pour éviter l'électrocution.","Installer un différentiel et l'interrupteur magnétothermique d'éclairage (selon RGIE).","De verlichtings- en stopcontactkringen moeten met een verliesstroomschakelaar beveiligd zijn om elektrocutie te vermijden.","Een verliesstroomschakelaar en automaat voor de verlichting plaatsen (volgens AREI)."],
 ["separation","GEN","DR9323","probable","separation des circuits;circuit d'eclairage separe;alimentation separee;circuits separes;n'est pas separee de l'alimentation;l'alimentation de machine de l'ascenseur n'est pas separee","scheiding van de kringen;afzonderlijke verlichtingskring;aparte voeding","L'éclairage et les prises doivent rester alimentés quand on coupe la force motrice de l'ascenseur.","Séparer les circuits d'éclairage / prises du circuit de force motrice.","Verlichting en stopcontacten moeten gevoed blijven wanneer de drijfkracht van de lift uitgeschakeld wordt.","De verlichtings- / stopcontactkringen scheiden van de krachtkring."],
 ["disjoncteur","GEN","DR2258","probable","disjoncteur;interrupteur principal;sectionneur;coupure generale","automaat;hoofdschakelaar;scheidingsschakelaar;algemene onderbreking","L'interrupteur principal doit permettre de couper l'alimentation de l'ascenseur en sécurité et être cadenassable.","Remplacer / installer le disjoncteur ou l'interrupteur principal (cadenassable).","De hoofdschakelaar moet de voeding van de lift veilig kunnen onderbreken en vergrendelbaar zijn.","De automaat of hoofdschakelaar vervangen / plaatsen (vergrendelbaar)."],
-["plaque","GEN","DR2222","probable","plaque d'identification;plaque signaletique;nombre de personnes;plaque de charge","identificatieplaat;kenplaat;aantal personen;lastplaat","La cabine doit afficher la charge nominale et le nombre de personnes autorisées.","Placer les plaques d'identification / de charge réglementaires.","De kooi moet de nominale last en het toegelaten aantal personen vermelden.","De reglementaire identificatie- / lastplaten plaatsen."],
+["fix_cp","GAI","DR8501","probable","blocs de contre-poids;blocs de contrepoids;fixer dans le contre-poids;fixation des masses;masses du contrepoids","contragewichtblokken;vastzetten in het contragewicht;bevestiging contragewicht","Les blocs (masses) du contrepoids doivent être bloqués dans le cadre : un bloc qui se déplace peut tomber dans la gaine ou heurter la cabine.","Fixer les blocs dans le cadre du contrepoids (étrier / tige de blocage).","De blokken van het contragewicht moeten in het frame vastzitten: een loszittend blok kan in de schacht vallen of de kooi raken.","De blokken in het contragewichtframe vastzetten (beugel / blokkeerstang)."],
+["trappe_sdm","SDM","DR0000","probable","trappe de securite dans la salle des machines;manipulation pour fermer et ouvrir la trappe;mecanisme de la trappe;ouvrir la trappe","valluik in de machinekamer;luik openen en sluiten;mechanisme van het luik","La trappe d'accès à la salle des machines doit pouvoir être ouverte et refermée facilement et sans risque de chute.","Améliorer le mécanisme de la trappe (vérin / contrepoids d'ouverture, poignée, blocage en position ouverte) — code DR0000, libellé « TRAPPE ».","Het toegangsluik van de machinekamer moet makkelijk en zonder valgevaar geopend en gesloten kunnen worden.","Het mechanisme van het luik verbeteren (gasveer / tegengewicht, handgreep, vergrendeling in open stand) — code DR0000, omschrijving « LUIK »."],
+["espace_haut","GAI","DR2210","probable","espace de securite de minimum 0,75 m;partie superieure de la gaine, un espace de securite;espace de securite en tete de gaine","veiligheidsruimte van minimum 0,75 m;bovenaan de schacht een veiligheidsruimte","Quand la cabine est à l'étage le plus haut, il doit rester au moins 0,75 m d'espace au-dessus du toit pour protéger le technicien qui y travaille. Ici cet espace manque.","Comme l'espace ne peut pas être agrandi : ajouter un fin de course supplémentaire agissant sur la commande d'inspection (DR2210), des taquets manuels et des instructions claires (DR9702).","Als de kooi op de hoogste verdieping staat, moet er minstens 0,75 m ruimte boven het kooidak blijven om de technicus te beschermen. Die ruimte ontbreekt hier.","Omdat de ruimte niet vergroot kan worden: een bijkomende eindschakelaar op de inspectiebediening (DR2210), manuele blokkeringen en duidelijke instructies (DR9702)."],
+["porte_pal_dure","POR","DR2247","probable","porte paliere de l'etage;ouvre difficile;ouvre difficilement;porte paliere ouvre","overloopdeur gaat moeilijk open;deur opent moeilijk","Une porte palière qui s'ouvre difficilement s'use, peut se coincer et met les utilisateurs en difficulté (personnes âgées, poussettes).","Réviser et régler la porte palière concernée (suspension, galets, serrure). Si l'usure est générale : révision complète des portes (DR2228).","Een overloopdeur die moeilijk opengaat verslijt, kan klemmen en hindert de gebruikers.","De betrokken overloopdeur nazien (ophanging, rollen, slot, afstelling); bij algemene slijtage een volledige revisie van de deuren."],
+["plaque","GEN","DR2222","probable","plaque d'identification;plaque signaletique;nombre de personnes;plaque de charge;marquage des nombres de personnes;nombres de personnes et poids maximum;differents marquage","identificatieplaat;kenplaat;aantal personen;lastplaat","La cabine doit afficher la charge nominale et le nombre de personnes autorisées.","Placer les plaques d'identification / de charge réglementaires.","De kooi moet de nominale last en het toegelaten aantal personen vermelden.","De reglementaire identificatie- / lastplaten plaatsen."],
 ["instructions","GEN","DR9702","probable","instructions de secours;instructions d'evacuation;procedure de degagement;mode operatoire de secours;instructions pour la manoeuvre de secours","nood-instructies;evacuatie-instructies;bevrijdingsprocedure;instructies voor de noodmanoeuvre","Des instructions claires doivent être affichées pour que la manœuvre de secours se fasse sans erreur.","Afficher les instructions de secours au poste de manœuvre de secours (et instructions réglementaires DR2238).","Duidelijke instructies moeten aanwezig zijn zodat de noodmanoeuvre zonder fouten gebeurt.","De noodinstructies ophangen aan de noodbedieningspost (en reglementaire instructies DR2238)."],
 ["marquage_sdm","SDM","DR2264","probable","pictogramme;signalisation de securite;panneau d'avertissement;danger electrique;marquage de securite","pictogram;veiligheidssignalisatie;waarschuwingsbord;elektrisch gevaar;veiligheidsmarkering","Les dangers (électricité, accès réservé) doivent être signalés par des pictogrammes réglementaires.","Placer le marquage de sécurité et les pictogrammes réglementaires.","Gevaren (elektriciteit, beperkte toegang) moeten met reglementaire pictogrammen aangeduid zijn.","De veiligheidsmarkering en reglementaire pictogrammen plaatsen."],
 ["rappel","SDM","DR2268","probable","manoeuvre de rappel;manoeuvre electrique de rappel;manoeuvre de secours electrique;deplacement electrique de secours","terugroepmanoeuvre;elektrische noodmanoeuvre;elektrische noodbediening","Quand la manœuvre manuelle n'est pas possible ou trop lourde, une manœuvre électrique de rappel permet d'amener la cabine à niveau.","Installer une manœuvre électrique de rappel.","Wanneer de manuele noodmanoeuvre niet mogelijk of te zwaar is, brengt een elektrische terugroepmanoeuvre de kooi op niveau.","Een elektrische terugroepmanoeuvre plaatsen."],
@@ -21322,7 +21365,7 @@ const KB_THEMES = [
 ["flexibles","SDM","DR1902","probable","flexible hydraulique;tuyaux hydrauliques;conduite hydraulique;canalisation hydraulique","hydraulische slang;hydraulische leidingen;oliedrukleiding","Les flexibles hydrauliques vieillissent ; un éclatement provoque une descente incontrôlée et une fuite.","Remplacer les flexibles / tuyaux hydrauliques.","Hydraulische slangen verouderen; een breuk veroorzaakt een ongecontroleerde daling en een lek.","De hydraulische slangen / leidingen vervangen."],
 ["pompe_manuelle","SDM","DR1908","probable","pompe manuelle;pompe a main","handpomp","La pompe manuelle permet de remonter la cabine lors d'une manœuvre de secours hydraulique.","Remplacer la pompe manuelle.","De handpomp laat toe de kooi omhoog te brengen bij een hydraulische noodmanoeuvre.","De handpomp vervangen."],
 ["teleal","TEL","DR6305","probable","systeme d'alarme;teleal;telealarme;dispositif d'alarme;alarme ne fonctionne pas","alarmsysteem;teleal;alarminrichting;alarm werkt niet","Le système d'alarme permet aux passagers bloqués d'appeler à l'aide. Il doit fonctionner en permanence.","Remplacer le dispositif de téléalarme (DR6305). Si la remarque porte sur la liaison bidirectionnelle vers un service d'intervention 24h (2i/32, 2i/104) : ne pas utiliser ce thème, appliquer DR0000 GOA (jamais DR6306).","Het alarmsysteem laat opgesloten passagiers hulp vragen. Het moet permanent werken.","Het telealarmtoestel vervangen (DR6305). Gaat de opmerking over de tweerichtingsverbinding met een 24u-interventiedienst (2i/32, 2i/104): dit thema niet gebruiken, DR0000 GOA toepassen (nooit DR6306)."],
-["acces_sdm","SDM","GR9156","probable","echelle d'acces a la salle des machines;acces a la machinerie;trappe d'acces;escalier d'acces","toegangsladder machinekamer;toegang tot de machinekamer;toegangsluik;toegangstrap","L'accès à la salle des machines doit être sûr pour le technicien (échelle fixe, trappe sécurisée).","Installer une échelle / un accès sécurisé à la salle des machines (sous-traitance).","De toegang tot de machinekamer moet veilig zijn voor de technieker (vaste ladder, beveiligd luik).","Een ladder / veilige toegang tot de machinekamer plaatsen (onderaanneming)."],
+["acces_sdm","SDM","GR9156","probable","echelle d'acces a la salle des machines;acces a la machinerie;trappe d'acces;escalier d'acces;acces vers la salle des machines est dangereux;pas d'acces aise et sur a la salle des machines;acces aise et sur a la salle des machines;moyens d'acces doivent etre fixes","toegangsladder machinekamer;toegang tot de machinekamer;toegangsluik;toegangstrap","L'accès à la salle des machines doit être sûr pour le technicien (échelle fixe, trappe sécurisée).","Installer une échelle / un accès sécurisé à la salle des machines (sous-traitance).","De toegang tot de machinekamer moet veilig zijn voor de technieker (vaste ladder, beveiligd luik).","Een ladder / veilige toegang tot de machinekamer plaatsen (onderaanneming)."],
 ["dossier","GEN","DR2251","probable","dossier de securite;dossier technique;registre;carnet d'entretien;schemas electriques;documents manquants","veiligheidsdossier;technisch dossier;register;onderhoudsboekje;elektrische schema's;ontbrekende documenten","Le dossier de sécurité / technique de l'ascenseur doit être complet et disponible pour l'organisme et le technicien.","Constituer ou compléter le dossier de sécurité de l'installation.","Het veiligheids- / technisch dossier van de lift moet volledig en beschikbaar zijn voor het organisme en de technieker.","Het veiligheidsdossier van de installatie opmaken of vervolledigen."],
 ["essais","GEN","DR2252","probable","essai en charge;essais en charge;essai de charge;essai de freinage","belastingsproef;proef met last;remproef","L'organisme demande un essai pour vérifier le bon fonctionnement d'un organe de sécurité.","Réaliser l'essai demandé en présence de l'organisme (assistance organisme agréé DR2240).","Het keuringsorganisme vraagt een proef om de goede werking van een veiligheidsorgaan na te gaan.","De gevraagde proef uitvoeren in aanwezigheid van het organisme (bijstand keuringsorganisme DR2240)."],
 ["guides","GAI","DR2262","probable","rails de guidage;alignement des guides;fixation des guides;guides de cabine;guides de contrepoids","geleiderails;uitlijning van de geleiders;bevestiging van de geleiders;kooigeleiders","Des guides mal alignés ou mal fixés provoquent des chocs et de l'usure.","Réaligner / refixer les guides.","Slecht uitgelijnde of bevestigde geleiders veroorzaken schokken en slijtage.","De geleiders opnieuw uitlijnen / bevestigen."],
@@ -21361,9 +21404,14 @@ fr:{
  dossierTitle:"Dossier", dNew:"+ Nouveau dossier", dSaveFile:"Sauvegarder le dossier (fichier)",
  dNom:"N° d'ascenseur Orona et nom du dossier (à saisir)", dNomPh:"ex. 4171083 – Statuaires 48", dAdresse:"Adresse", dClient:"Syndic / gestionnaire (c/o)", dOffre:"Réf. offre",
  appsTitle:"Appareils du dossier", aAdd:"+ Appareil", aDup:"Dupliquer l'appareil", aDel:"Supprimer l'appareil",
- aNom:"Nom de l'appareil", aNomPh:"ex. Bloc A, Ascenseur 1", aNum:"N° de fabrication (rapport)", aOrona:"N° d'ascenseur Orona", aOronaPh:"à saisir (pas dans le rapport)", fabShort:"fab.", appDefault:n=>`Appareil ${n}`, toEnter:"à saisir", codesTitle:"Liste des codes de solution (DR / MR)", codesLoad:"Charger la liste des codes (Excel, CSV, JSON)", codesClear:"Retirer la liste chargée", codesCount:n=>`${n} codes avec intitulé`, codesFromFile:(f,d)=>`fichier « ${f} » chargé le ${d}`, codesFromRef:(n,v)=>`référentiel v${v}${n ? " (" + n + ")" : ""}`, codesNone:"Aucune liste chargée : les intitulés exacts des codes ne peuvent pas s'afficher. Chargez le fichier Excel des codes Orona.", codesLoaded:(n,f)=>`${n} codes chargés depuis « ${f} ». Les intitulés du tableau sont mis à jour.`, codesNoLib:n=>`Attention : ${n} code(s) sans intitulé dans ce fichier.`, libMissing:"intitulé inconnu : chargez la liste des codes", arBanner:n=>`Analyse de risques — ${n} point(s) à remédier`, delaiDepasse:d=>`Délai de modernisation dépassé (case cochée : ${d})`, mesTitle:"Mesures de l'annexe non conformes (recalculées : valeur mesurée < valeur exigée)", mesLine:x=>`mesuré ${x.nc.join(" / ")} ${x.unit} pour ${x.req} ${x.unit} exigés` + (x.ncTol.length === x.nc.length ? " (hors tolérance de 20 %)" : x.ncTol.length ? ` (${x.ncTol.join(" / ")} ${x.unit} hors tolérance de 20 %)` : " (dans la tolérance de 20 %)"), ocrStart:"Lecture du document scanné…", ocrProg:(p,n)=>`Lecture du scan : page ${p} / ${n}…`, ocrNote:"Ce PDF ne contenait pas de texte : il a été lu par reconnaissance de caractères (OCR, hors-ligne) et les cases ■ □ ont été détectées sur l'image. Relisez les références et les textes avant envoi.", squaresNote:"Dans ce rapport, les carrés noirs ■ servent de puces devant chaque point (ex. Van Hellen) : ils n'ont pas été lus comme « à remédier ». Vérifiez le statut de chaque ligne.", rappelTxt:r=>`Remarque répétée (${r}) : risque de conclusion plus sévère au prochain contrôle.`, remConclTxt:c=>`Cette remarque donne à elle seule une conclusion ${c} : priorité absolue.`, pbLbl:["urgent(s)","à traiter","à surveiller"], conclType:"texte type, non trouvé dans le rapport", nameMissing:"n° d'ascenseur Orona et nom du dossier à saisir", pbCounts:(p1,p2,p3)=>[p1 ? `${p1} urgent(s)` : "", `${p2} à traiter`, p3 ? `${p3} à surveiller` : ""].filter(Boolean), stopAlert:c=>`ASCENSEUR À L'ARRÊT — ${c === "?" ? "selon le texte du rapport" : "conclusion " + c} : il ne peut plus être utilisé tant que les infractions ne sont pas levées`, arretDeduit:"lettre de conclusion non trouvée : arrêt déduit du texte du rapport, à confirmer", faExtra:"Autres informations lues dans le rapport", fxNone:"Aucune autre donnée trouvée dans le rapport.", fxDossierSecu:"Dossier de sécurité", fxNatureBat:"Nature du bâtiment", fxLifts:"Ascenseurs couverts par le rapport", fxInsp:"Inspecteur", fxPara:"Test statique parachute", fxHist:"Valeur historique", fxAttest:"Attestation de régularisation", fxAttestNone:"aucune date dans le rapport", fxLieu:"Lieu de l'installation", fxMise:"Mise en service", fxLevage:"Hauteur de levage", fxAcces:"Nombre d'accès", fxPrecision:"Précision d'arrêt", fxLimVit:"Limiteur de vitesse", fxProprio:"Propriétaire", fxGest:"Gestionnaire", fxPeriod:"Périodicité du contrôle", fxRefRap:"N° du rapport", fxEntrRaw:"Entraînement (texte du rapport)", fxTypeRaw:"Type (texte du rapport)", docClient:"Client", docApp:"Fiche appareil", docSitu:"Situation réglementaire", docConcl:"Conclusion du rapport", docAlert:"Alerte du rapport", docNotes:"Notes de lecture",
+ aNom:"Nom de l'appareil", aNomPh:"ex. Bloc A, Ascenseur 1", aNum:"N° de fabrication (rapport)", aOrona:"N° d'ascenseur Orona", aOronaPh:"à saisir (pas dans le rapport)", fabShort:"fab.", appDefault:n=>`Appareil ${n}`, toEnter:"à saisir", codesTitle:"Liste des codes de solution (DR / MR)", codesLoad:"Charger la liste des codes (Excel, CSV, JSON)", codesClear:"Retirer la liste chargée", codesCount:n=>`${n} codes avec intitulé`, codesFromFile:(f,d)=>`fichier « ${f} » chargé le ${d}`, codesFromRef:(n,v)=>`référentiel v${v}${n ? " (" + n + ")" : ""}`, codesNone:"Aucune liste chargée : les intitulés exacts des codes ne peuvent pas s'afficher. Chargez le fichier Excel des codes Orona.", codesLoaded:(n,f)=>`${n} codes chargés depuis « ${f} ». Les intitulés du tableau sont mis à jour.`, codesNoLib:n=>`Attention : ${n} code(s) sans intitulé dans ce fichier.`, libMissing:"intitulé inconnu : chargez la liste des codes", arBanner:n=>`Analyse de risques — ${n} point(s) à remédier`, delaiDepasse:d=>`Délai de modernisation dépassé (case cochée : ${d})`, mesTitle:"Mesures de l'annexe non conformes (recalculées : valeur mesurée < valeur exigée)", mesLine:x=>`mesuré ${x.nc.join(" / ")} ${x.unit} pour ${x.req} ${x.unit} exigés` + (x.ncTol.length === x.nc.length ? " (hors tolérance de 20 %)" : x.ncTol.length ? ` (${x.ncTol.join(" / ")} ${x.unit} hors tolérance de 20 %)` : " (dans la tolérance de 20 %)"), ocrStart:"Lecture du document scanné…", ocrProg:(p,n)=>`Lecture du scan : page ${p} / ${n}…`, ocrNote:"Ce PDF ne contenait pas de texte : il a été lu par reconnaissance de caractères (OCR, hors-ligne) et les cases ■ □ ont été détectées sur l'image. Relisez les références et les textes avant envoi.", squaresNote:"Dans ce rapport, les carrés noirs ■ servent de puces devant chaque point (ex. Van Hellen) : ils n'ont pas été lus comme « à remédier ». Vérifiez le statut de chaque ligne.", rappelTxt:r=>`Remarque répétée (${r}) : risque de conclusion plus sévère au prochain contrôle.`, remConclTxt:c=>`Cette remarque donne à elle seule une conclusion ${c} : priorité absolue.`, pbLbl:["urgent(s)","à traiter","à surveiller"], conclType:"texte type, non trouvé dans le rapport", nameMissing:"n° d'ascenseur Orona et nom du dossier à saisir", pbCounts:(p1,p2,p3)=>[p1 ? `${p1} urgent(s)` : "", `${p2} à traiter`, p3 ? `${p3} à surveiller` : ""].filter(Boolean), stopAlert:c=>`ASCENSEUR À L'ARRÊT — ${c === "?" ? "selon le texte du rapport" : "conclusion " + c} : il ne peut plus être utilisé tant que les infractions ne sont pas levées`, arretDeduit:"lettre de conclusion non trouvée : arrêt déduit du texte du rapport, à confirmer", faExtra:"Autres informations lues dans le rapport", fxNone:"Aucune autre donnée trouvée dans le rapport.", fxDernierEntretien:"Dernier entretien", fxDossierSecu:"Dossier de sécurité", fxNatureBat:"Nature du bâtiment", fxLifts:"Ascenseurs couverts par le rapport", fxInsp:"Inspecteur", fxPara:"Test statique parachute", fxHist:"Valeur historique", fxAttest:"Attestation de régularisation", fxAttestNone:"aucune date dans le rapport", fxLieu:"Lieu de l'installation", fxMise:"Mise en service", fxLevage:"Hauteur de levage", fxAcces:"Nombre d'accès", fxPrecision:"Précision d'arrêt", fxLimVit:"Limiteur de vitesse", fxProprio:"Propriétaire", fxGest:"Gestionnaire", fxPeriod:"Périodicité du contrôle", fxRefRap:"N° du rapport", fxEntrRaw:"Entraînement (texte du rapport)", fxTypeRaw:"Type (texte du rapport)", docClient:"Client", docApp:"Fiche appareil", docSitu:"Situation réglementaire", docConcl:"Conclusion du rapport", docAlert:"Alerte du rapport", docNotes:"Notes de lecture",
  arretSection:"Arrêt — l'organisme conclut que l'ascenseur ne peut plus être utilisé", newDossierAuto:(o,n)=>`Ce rapport concerne « ${n} », pas « ${o} » : un nouveau dossier a été créé pour ne pas mélanger les deux clients (l'ancien dossier reste dans « Mes dossiers »).`, rappelsN:n=>`${n} rappel(s)`,
  multiApps:(n,l)=>`Ce rapport couvre ${n} ascenseurs (${l}) : un appareil a été créé pour chacun, avec ses remarques.`, ocrPartial:"Valeur non lisible sur le scan : à compléter.", noAttest:c=>`Aucune attestation de régularisation (codes ${c} du rapport)`,
+ vhCat:{io:"Inscriptions obligatoires", grave:"Risque grave – mesures immédiates", mod:"Modernisation nécessaire", avis:"Avis"},
+ xPrint:"Imprimer le tableau (offre)", ctTitle:"Texte explicatif pour le client", ctRegen:"Régénérer le texte", ctCopy:"Copier le texte", ctPrint:"Imprimer le texte", ctCopied:"Texte copié : collez-le dans votre e-mail ou votre courrier.",
+ ctHint:"Rédigé à partir du rapport et du tableau. Relisez-le et adaptez-le avant envoi ; vos modifications sont gardées pour ce dossier.",
+ prTitle:"Tableau des remarques — solutions et codes pour l'offre", prRecap:"À encoder dans le programme d'offre", prNoCode:"Points sans code (à traiter à part)", prCols:["N°","Statut","Remarque du rapport","Explication","Solution proposée","Code","Intitulé","Offre"],
+ prRecapCols:["Code","Intitulé","Qté (à ajuster)","Remarques n°"], prGeneral:"Lignes générales d'une offre de mise en conformité, non liées à une remarque, à ajouter si besoin : DR2250 transport, DR2240 contrôle par l'organisme + assistance, DR2251 dossier de sécurité.", prFoot:"Pour enregistrer en PDF : dans la fenêtre d'impression, choisissez « Enregistrer au format PDF ».", yes:"oui", no:"non",
  pbNone:"Aucun point à remédier",
  confirmDelApp:"Supprimer cet appareil et son tableau ? Cliquez à nouveau pour confirmer.", lastApp:"Un dossier garde au moins un appareil.",
  step1:"Rapport de l'appareil sélectionné", dropTitle:"Déposer le rapport PDF ici", dropHint:"Analyse de risques ou rapport de visite en PDF texte (Vinçotte, BTV, SGS, Normec, Konhef, OCB, Procontrol…)",
@@ -21474,9 +21522,14 @@ nl:{
  dossierTitle:"Dossier", dNew:"+ Nieuw dossier", dSaveFile:"Dossier opslaan (bestand)",
  dNom:"Orona-liftnummer en dossiernaam (in te vullen)", dNomPh:"bv. 4171083 – Statuaires 48", dAdresse:"Adres", dClient:"Syndicus / beheerder (c/o)", dOffre:"Ref. offerte",
  appsTitle:"Toestellen in het dossier", aAdd:"+ Toestel", aDup:"Toestel dupliceren", aDel:"Toestel verwijderen",
- aNom:"Naam van het toestel", aNomPh:"bv. Blok A, Lift 1", aNum:"Fabricagenummer (verslag)", aOrona:"Orona-liftnummer", aOronaPh:"in te vullen (niet in het verslag)", fabShort:"fabr.", appDefault:n=>`Toestel ${n}`, toEnter:"in te vullen", codesTitle:"Lijst van oplossingscodes (DR / MR)", codesLoad:"Codelijst laden (Excel, CSV, JSON)", codesClear:"Geladen lijst verwijderen", codesCount:n=>`${n} codes met omschrijving`, codesFromFile:(f,d)=>`bestand « ${f} » geladen op ${d}`, codesFromRef:(n,v)=>`referentie v${v}${n ? " (" + n + ")" : ""}`, codesNone:"Geen lijst geladen: de exacte omschrijvingen van de codes kunnen niet getoond worden. Laad het Excel-bestand met de Orona-codes.", codesLoaded:(n,f)=>`${n} codes geladen uit « ${f} ». De omschrijvingen in de tabel zijn bijgewerkt.`, codesNoLib:n=>`Let op: ${n} code(s) zonder omschrijving in dit bestand.`, libMissing:"omschrijving onbekend: laad de codelijst", arBanner:n=>`Risicoanalyse — ${n} te verhelpen punt(en)`, delaiDepasse:d=>`Moderniseringstermijn verstreken (aangevinkt: ${d})`, mesTitle:"Niet-conforme metingen in de bijlage (herberekend: gemeten < vereist)", mesLine:x=>`gemeten ${x.nc.join(" / ")} ${x.unit} voor ${x.req} ${x.unit} vereist` + (x.ncTol.length === x.nc.length ? " (buiten tolerantie van 20 %)" : x.ncTol.length ? ` (${x.ncTol.join(" / ")} ${x.unit} buiten tolerantie van 20 %)` : " (binnen tolerantie van 20 %)"), ocrStart:"Gescand document wordt gelezen…", ocrProg:(p,n)=>`Scan lezen: pagina ${p} / ${n}…`, ocrNote:"Deze PDF bevatte geen tekst: hij is gelezen met tekstherkenning (OCR, offline) en de vakjes ■ □ zijn op het beeld gedetecteerd. Controleer de referenties en teksten vóór verzending.", squaresNote:"In dit verslag staan zwarte vierkantjes ■ als opsommingsteken voor elk punt (bv. Van Hellen): ze zijn niet gelezen als « te verhelpen ». Controleer de status van elke regel.", rappelTxt:r=>`Herhaalde opmerking (${r}): risico op een strengere conclusie bij de volgende keuring.`, remConclTxt:c=>`Deze opmerking geeft op zich een conclusie ${c}: absolute prioriteit.`, pbLbl:["dringend","te behandelen","op te volgen"], conclType:"standaardtekst, niet gevonden in het verslag", nameMissing:"Orona-liftnummer en dossiernaam in te vullen", pbCounts:(p1,p2,p3)=>[p1 ? `${p1} dringend` : "", `${p2} te behandelen`, p3 ? `${p3} op te volgen` : ""].filter(Boolean), stopAlert:c=>`LIFT BUITEN GEBRUIK — ${c === "?" ? "volgens de tekst van het verslag" : "conclusie " + c}: de lift mag niet meer gebruikt worden zolang de inbreuken niet verholpen zijn`, arretDeduit:"conclusieletter niet gevonden: stilstand afgeleid uit de tekst van het verslag, te bevestigen", faExtra:"Andere gegevens uit het verslag", fxNone:"Geen andere gegevens gevonden in het verslag.", fxDossierSecu:"Veiligheidsdossier", fxNatureBat:"Aard van het gebouw", fxLifts:"Liften in het verslag", fxInsp:"Inspecteur", fxPara:"Statische test vanginrichting", fxHist:"Historische waarde", fxAttest:"Regularisatieattest", fxAttestNone:"geen datum in het verslag", fxLieu:"Plaats van de installatie", fxMise:"Ingebruikname", fxLevage:"Hefhoogte", fxAcces:"Aantal toegangen", fxPrecision:"Stopnauwkeurigheid", fxLimVit:"Snelheidsbegrenzer", fxProprio:"Eigenaar", fxGest:"Beheerder", fxPeriod:"Keuringsfrequentie", fxRefRap:"Verslagnummer", fxEntrRaw:"Aandrijving (tekst van het verslag)", fxTypeRaw:"Type (tekst van het verslag)", docClient:"Klant", docApp:"Toestelfiche", docSitu:"Reglementaire toestand", docConcl:"Conclusie van het verslag", docAlert:"Waarschuwing in het verslag", docNotes:"Leesopmerkingen",
+ aNom:"Naam van het toestel", aNomPh:"bv. Blok A, Lift 1", aNum:"Fabricagenummer (verslag)", aOrona:"Orona-liftnummer", aOronaPh:"in te vullen (niet in het verslag)", fabShort:"fabr.", appDefault:n=>`Toestel ${n}`, toEnter:"in te vullen", codesTitle:"Lijst van oplossingscodes (DR / MR)", codesLoad:"Codelijst laden (Excel, CSV, JSON)", codesClear:"Geladen lijst verwijderen", codesCount:n=>`${n} codes met omschrijving`, codesFromFile:(f,d)=>`bestand « ${f} » geladen op ${d}`, codesFromRef:(n,v)=>`referentie v${v}${n ? " (" + n + ")" : ""}`, codesNone:"Geen lijst geladen: de exacte omschrijvingen van de codes kunnen niet getoond worden. Laad het Excel-bestand met de Orona-codes.", codesLoaded:(n,f)=>`${n} codes geladen uit « ${f} ». De omschrijvingen in de tabel zijn bijgewerkt.`, codesNoLib:n=>`Let op: ${n} code(s) zonder omschrijving in dit bestand.`, libMissing:"omschrijving onbekend: laad de codelijst", arBanner:n=>`Risicoanalyse — ${n} te verhelpen punt(en)`, delaiDepasse:d=>`Moderniseringstermijn verstreken (aangevinkt: ${d})`, mesTitle:"Niet-conforme metingen in de bijlage (herberekend: gemeten < vereist)", mesLine:x=>`gemeten ${x.nc.join(" / ")} ${x.unit} voor ${x.req} ${x.unit} vereist` + (x.ncTol.length === x.nc.length ? " (buiten tolerantie van 20 %)" : x.ncTol.length ? ` (${x.ncTol.join(" / ")} ${x.unit} buiten tolerantie van 20 %)` : " (binnen tolerantie van 20 %)"), ocrStart:"Gescand document wordt gelezen…", ocrProg:(p,n)=>`Scan lezen: pagina ${p} / ${n}…`, ocrNote:"Deze PDF bevatte geen tekst: hij is gelezen met tekstherkenning (OCR, offline) en de vakjes ■ □ zijn op het beeld gedetecteerd. Controleer de referenties en teksten vóór verzending.", squaresNote:"In dit verslag staan zwarte vierkantjes ■ als opsommingsteken voor elk punt (bv. Van Hellen): ze zijn niet gelezen als « te verhelpen ». Controleer de status van elke regel.", rappelTxt:r=>`Herhaalde opmerking (${r}): risico op een strengere conclusie bij de volgende keuring.`, remConclTxt:c=>`Deze opmerking geeft op zich een conclusie ${c}: absolute prioriteit.`, pbLbl:["dringend","te behandelen","op te volgen"], conclType:"standaardtekst, niet gevonden in het verslag", nameMissing:"Orona-liftnummer en dossiernaam in te vullen", pbCounts:(p1,p2,p3)=>[p1 ? `${p1} dringend` : "", `${p2} te behandelen`, p3 ? `${p3} op te volgen` : ""].filter(Boolean), stopAlert:c=>`LIFT BUITEN GEBRUIK — ${c === "?" ? "volgens de tekst van het verslag" : "conclusie " + c}: de lift mag niet meer gebruikt worden zolang de inbreuken niet verholpen zijn`, arretDeduit:"conclusieletter niet gevonden: stilstand afgeleid uit de tekst van het verslag, te bevestigen", faExtra:"Andere gegevens uit het verslag", fxNone:"Geen andere gegevens gevonden in het verslag.", fxDernierEntretien:"Laatste onderhoud", fxDossierSecu:"Veiligheidsdossier", fxNatureBat:"Aard van het gebouw", fxLifts:"Liften in het verslag", fxInsp:"Inspecteur", fxPara:"Statische test vanginrichting", fxHist:"Historische waarde", fxAttest:"Regularisatieattest", fxAttestNone:"geen datum in het verslag", fxLieu:"Plaats van de installatie", fxMise:"Ingebruikname", fxLevage:"Hefhoogte", fxAcces:"Aantal toegangen", fxPrecision:"Stopnauwkeurigheid", fxLimVit:"Snelheidsbegrenzer", fxProprio:"Eigenaar", fxGest:"Beheerder", fxPeriod:"Keuringsfrequentie", fxRefRap:"Verslagnummer", fxEntrRaw:"Aandrijving (tekst van het verslag)", fxTypeRaw:"Type (tekst van het verslag)", docClient:"Klant", docApp:"Toestelfiche", docSitu:"Reglementaire toestand", docConcl:"Conclusie van het verslag", docAlert:"Waarschuwing in het verslag", docNotes:"Leesopmerkingen",
  arretSection:"Stilstand — het keuringsorganisme besluit dat de lift niet meer gebruikt mag worden", newDossierAuto:(o,n)=>`Dit verslag betreft « ${n} », niet « ${o} »: er werd een nieuw dossier aangemaakt om beide klanten niet te mengen (het oude dossier blijft in « Mijn dossiers »).`, rappelsN:n=>`${n} herinnering(en)`,
  multiApps:(n,l)=>`Dit verslag dekt ${n} liften (${l}): voor elke lift werd een toestel aangemaakt, met zijn opmerkingen.`, ocrPartial:"Waarde niet leesbaar op de scan: aan te vullen.", noAttest:c=>`Geen regularisatieattest (codes ${c} in het verslag)`,
+ vhCat:{io:"Verplichte opschriften", grave:"Ernstig risico – onmiddellijke maatregelen", mod:"Modernisering nodig", avis:"Advies"},
+ xPrint:"Tabel afdrukken (offerte)", ctTitle:"Toelichting voor de klant", ctRegen:"Tekst opnieuw opstellen", ctCopy:"Tekst kopiëren", ctPrint:"Tekst afdrukken", ctCopied:"Tekst gekopieerd: plak hem in uw e-mail of brief.",
+ ctHint:"Opgesteld op basis van het verslag en de tabel. Herlees en pas aan vóór verzending; uw wijzigingen blijven bewaard voor dit dossier.",
+ prTitle:"Tabel van de opmerkingen — oplossingen en codes voor de offerte", prRecap:"In te voeren in het offerteprogramma", prNoCode:"Punten zonder code (apart te behandelen)", prCols:["Nr.","Status","Opmerking uit het verslag","Uitleg","Voorgestelde oplossing","Code","Omschrijving","Offerte"],
+ prRecapCols:["Code","Omschrijving","Aantal (aan te passen)","Opmerkingen nr."], prGeneral:"Algemene lijnen van een conformiteitsofferte, niet gekoppeld aan een opmerking, toe te voegen indien nodig: DR2250 transport, DR2240 keuring + assistentie, DR2251 veiligheidsdossier.", prFoot:"Om als PDF te bewaren: kies « Opslaan als PDF » in het afdrukvenster.", yes:"ja", no:"nee",
  pbNone:"Geen te verhelpen punten",
  confirmDelApp:"Dit toestel en zijn tabel verwijderen? Klik nogmaals om te bevestigen.", lastApp:"Een dossier houdt minstens één toestel.",
  step1:"Verslag van het geselecteerde toestel", dropTitle:"PDF-verslag hier neerzetten", dropHint:"Risicoanalyse of keuringsverslag als tekst-PDF (Vinçotte, BTV, SGS, Normec, Konhef, OCB, Procontrol…)",
@@ -21580,7 +21633,7 @@ nl:{
 
 "use strict";
 /* ===================== Outils généraux ===================== */
-const APP_VERSION = "2.6.2 — 07/12/2026"; window.AC_VERSION = APP_VERSION;
+const APP_VERSION = "2.7 — 07/12/2026"; window.AC_VERSION = APP_VERSION;
 const REF_TYPE = "referentiel-ascenseur-control", PROPS_TYPE = "propositions-ascenseur-control", DOSSIER_TYPE = "dossier-ascenseur-control";
 /* L'intitulé d'offre GOA (avec prix) n'est PAS dans le code source : il vient du référentiel interne (règle 2i/104). */
 const GOA_INTITULE = typeof INITIAL_GOA_INTITULE !== "undefined" ? INITIAL_GOA_INTITULE : "";
@@ -21797,7 +21850,7 @@ function recognise(ref, text, lang){
     const t = sc[0].t;
     const alts = [...new Set(sc.slice(1, 4).map(x => x.t.code).filter(c => c !== t.code))];
     const clear = sc.length === 1 || sc[0].sc >= sc[1].sc * 1.5;
-    return {source:"theme", code:t.code, zone:t.zone, e:t[lang].e, s:t[lang].s, intitule: t.id === "tel24" ? themeIntitule("tel24") : "", conf: clear ? "probable" : "verifier", alts, warn};
+    return {source:"theme", code:t.code, zone:t.zone, e:t[lang].e, s:t[lang].s, intitule: t.id === "tel24" ? themeIntitule("tel24") : t.id === "trappe_sdm" ? "TRAPPE" : "", conf: clear ? "probable" : "verifier", alts, warn};
   }
   return {source:"none", code:"", zone:"ZZZ", e:"", s:"", intitule:"", conf:"verifier", alts: sc.slice(0,3).map(x => x.t.code), warn};
 }
@@ -21904,6 +21957,23 @@ function splitSections(lines, lang){
     st: b.kind === "inf" ? "remedier" : b.kind === "rem" && (remAreDefects || DEFECT.test(norm(b.body))) ? "remedier" : b.kind === "rem" && SQUARE_BULLETS && !POSITIVE.test(norm(b.body)) ? "?"
       : (/conclusion negative|negatieve conclusie|decision negati|interdiction|buiten dienst/.test(norm(b.body)) || b.kind === "info" ? "surveiller" : "info"), dev:b.dev, kind:b.kind}));
 }
+/* Rapports J. Van Hemelen : « Infractions – Remarques – Observations - Avis », catégories « - … », points « ● » */
+const VH_NOISE = /^(RAP-M-\d|Notes\s*:\s*1\.|cas [ée]ch[ée]ant, du comit[ée]|installations contr[ôo]l[ée]s, resp|enti[èe]ret[ée]\.|Date\s*:\s*\d|N° demande|R[ée]f RAP|Rapport de l.analyse des risques d.un ascenseur suivant|\(\*\) Les derni[èe]rs modifications|p\.\s*\d+\s+version)/i;
+function splitVH(lines){
+  const h = lines.findIndex(l => /^\s*Infractions\s*[–-]\s*Remarques\s*[–-]\s*Observations/i.test(l.t)); if (h < 0) return null;
+  const blocks = []; let cat = "", cur = null, n = 0;
+  const CAT = [[/^inscriptions obligatoires/i, "io"], [/^risques graves/i, "grave"], [/^risques pour lesquels une modernisation/i, "mod"], [/^avis\b/i, "avis"], [/^observations?\b/i, "avis"], [/^(infractions?|remarques?)\b/i, "mod"]];
+  for (const l of lines.slice(h + 1)) {
+    const t = l.t.trim(); if (/^Exigences r[ée]glementaires/i.test(t)) break; if (!t || VH_NOISE.test(t)) continue;
+    const c = t.match(/^-\s*(.+)$/); const ck = c && CAT.find(x => x[0].test(c[1]));
+    if (ck && !/^[●•■]/.test(t)) { if (cur) blocks.push(cur), cur = null; cat = ck[1]; continue; }
+    const b = t.match(/^[●•■]\s*(.+)$/);
+    if (b) { if (cur) blocks.push(cur); n++; cur = {ref: String(n), raw: t, body: b[1], page: l.p, cat, st: cat === "avis" ? "surveiller" : "remedier", kind: cat === "grave" ? "grave" : "rem"}; }
+    else if (cur) { cur.raw += "\n" + t; cur.body += (/^-\s/.test(t) ? "\n" : " ") + t; }
+  }
+  if (cur) blocks.push(cur);
+  return blocks.length ? blocks : null;
+}
 function splitATK(lines){
   if (!lines.some(l => l.t.includes("⟫"))) return null;
   const s0 = lines.findIndex(l => /^\s*2\.2\b|Risques inh[ée]rents? [àa] la salle/i.test(l.t)); if (s0 < 0) return null;
@@ -21948,6 +22018,7 @@ function splitSGS(lines){
 }
 function splitRemarks(lines, lang){
   // lines: [{t, p}]
+  const vh = splitVH(lines); if (vh) return {blocks: vh, method:"vh"};
   const atk = splitATK(lines); if (atk) return {blocks: atk, method:"atk"};
   const sgs = splitSGS(lines); if (sgs) return {blocks: sgs, method:"sgs"};
   const sec = splitSections(lines, lang);
@@ -22012,6 +22083,43 @@ const KV_KEY = lbl => { for (const [k, rx] of KV) if (new RegExp("^(?:" + rx + "
 const titleCase = s => /[a-zà-ÿ]/.test(s) ? s : s.toLowerCase().replace(/(^|[\s/(-])([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(Acp|Vme|Asbl|Srl|Sa|Sprl|Bv|Nv)\b/g, x => x.toUpperCase()).replace(/(?!^)\b(Des|De|Du|La|Le|Les|Van|Der|Den|Et)\b/g, x => x.toLowerCase());
 const MOIS = {janvier:1,fevrier:2,mars:3,avril:4,mai:5,juin:6,juillet:7,aout:8,septembre:9,octobre:10,novembre:11,decembre:12,januari:1,februari:2,maart:3,april:4,mei:5,juni:6,juli:7,augustus:8,oktober:10,december:12};
 const dateMots = s => { const m = norm(s || "").match(/(\d{1,2})\s+([a-z]+)\s+((?:19|20)\d{2})/); return m && MOIS[m[2]] ? `${m[1].padStart(2, "0")}/${String(MOIS[m[2]]).padStart(2, "0")}/${m[3]}` : ""; };
+function readFicheVH(lines, f){
+  const T_ = lines.map(l => l.t.replace(/\s+/g, " ").trim()), all = T_.join("\n"); if (!/van hemelen/i.test(all) || !/dentification de l.installation/i.test(all)) return;
+  const g = (rx) => { const m = all.match(rx); return m ? m[1].trim().replace(/[.\s]+$/, "") : ""; };
+  const ci = T_.findIndex(t => /^Client\s*:/i.test(t));
+  if (ci >= 0) { const m = T_[ci].match(/^Client\s*:\s*(.+?)\s+Propri[ée]taire\s*\/\s*gestionnaire\s*:\s*(.+)$/i) || T_[ci].match(/^Client\s*:\s*(.+)$/i);
+    if (m) { f.clientVH = m[1].trim(); f.syndic = (m[2] || m[1]).trim(); }
+    for (const t of T_.slice(ci + 1, ci + 6)) { if (/^Identification de l/i.test(t)) break;
+      const adr = t.match(/^(.+?\d+[A-Za-z]?(?:\s*(?:bte|bus)\s*\S+)?)\s*,\s*([1-9]\d{3})\s+(.+)$/); if (adr && !f.syndicRue) { f.syndicRue = adr[1].trim(); f.syndicCp = adr[2] + " " + adr[3].replace(/\s*\(.*\)\s*$/, "").trim(); }
+      const em = t.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/); if (em && !/vanhemelen/i.test(em[0])) f.email = em[0];
+      const tel = t.match(/^T[ée]l\s*:\s*([\d\/. +]{8,})/i); if (tel) f.tel = tel[1].replace(/[.\s]+$/, "");
+      const ct = t.match(/^Contact\s*:\s*(.*?)\s*(?:Entreprise d.entretien\s*:\s*(.*))?$/i); if (ct) { if (ct[1]) f.contact = ct[1]; if (ct[2]) f.entretien = ct[2]; } } }
+  const li = T_.findIndex(t => /^Lieu\s*:/i.test(t));
+  if (li >= 0) { f.batiment = titleCase(T_[li].replace(/^Lieu\s*:\s*/i, "")); f.acp = f.batiment; const a = (T_[li + 1] || "").match(/^(.+?)\s*,\s*([1-9]\d{3})\s+(.+)$/); if (a) { f.immRue = a[1].trim(); f.immCp = a[2] + " " + titleCase(a[3].trim()); f.lieu = f.immRue; f.lieuCp = f.immCp; } }
+  const mk = g(/Constructeur\s*\/\s*marque\s*:\s*([^\n]+)/i); if (mk) f.marque = titleCase(mk);
+  f.type = ""; const en = g(/Entra[îi]nement\s*:\s*([^\n]+)/i); if (en) { f.entrainement = en; f.genre = en; if (/traction|tractie/i.test(en)) { f.drive = "traction"; f.driveWhy = en; } else if (/hydraul/i.test(en)) { f.drive = "hydro"; f.driveWhy = en; } }
+  const an = g(/Ann[ée]e de fabrication\s*:\s*([^\n]+)/i); if (an) f.annee = an.replace(/^na\s+/i, "");
+  const ms = g(/Date de mise en service\s*:\s*([\d\/.]+)/i); if (ms) f.miseService = ms;
+  const v = g(/Vitesse nominale[^:\n]*:\s*([\d.,]+)/i); if (v) f.vitesse = v + " m/s";
+  const ch = g(/Charge nominale[^:\n]*:\s*([\d.,]+)/i); if (ch) f.charge = ch + " kg";
+  const pe = g(/Nombre de personnes autoris[ée]es\s*:\s*(\d+)/i); if (pe) f.personnes = pe + " pers.";
+  const ar = g(/Nombre d.arr[êe]ts\s*:\s*(\d+)/i); if (ar) f.arrets = ar;
+  const ce = g(/Marquage CE\s*:\s*([^\n]+)/i); if (ce) f.ce = /^p\.?a\.?$/i.test(ce) ? "pas d'application (P.A.)" : ce;
+  const hi = g(/Ascenseur [àa] valeur historique\s*:\s*([^\n]+)/i); if (hi) f.historique = hi;
+  const nb = g(/Type de b[âa]timent[^:\n]*:\s*([^\n]+)/i); if (nb) f.natureBat = nb;
+  const vi = g(/Date de la visite\s*:\s*([\d\/.]+)/i); if (vi) f.examen = vi;
+  const dr = g(/^Date\s*:\s*([\d\/.]+)/im); if (dr) f.dateRapport = dr;
+  const rr = g(/R[ée]f RAP\s*:\s*(\S+)/i), nd = g(/N° demande\s*:\s*(\S+)/i); if (rr) f.refRapport = rr + (nd ? " (demande " + nd + ")" : "");
+  const da = g(/Date derni[èe]re analyse des risques\s*:\s*([\d\/.]+)/i); if (da) f.arDate = da;
+  const pa = g(/Pr[ée]cision d.arr[êe]t cabine[^:\n]*:\s*([\d.,]+)/i); if (pa) f.precision = pa + " mm";
+  const pr = g(/Fr[ée]quence des inspections pr[ée]ventives\s*:\s*([^\n]+)/i); if (pr) f.periodicite = pr;
+  const de = g(/Date dernier entretien\s*:\s*([\d\/.]+)/i); if (de) f.dernierEntretien = de;
+  const ag = g(/Agent.visiteur\s*:\s*(.+?)\s+(?:Tel|io\.|$)/im); if (ag) f.inspecteur = ag;
+  // délai de modernisation : règles de l'AR rappelées en page 4 du rapport, appliquées à la date de mise en service
+  if (/modernisations seront effectu[ée]es au plus tard/i.test(all) && f.miseService) { const p = f.miseService.split(/[\/.]/).map(Number), d = new Date(p[2], p[1] - 1, p[0]);
+    f.delaiMod = d < new Date(1958, 0, 1) ? "31/12/2023" : d <= new Date(1984, 2, 31) ? "31/12/2016" : d < new Date(1999, 6, 1) ? "31/12/2014" : ""; }
+  f.typeRapport = "ar";
+}
 /* Rapports ATK (analyse de risques, scannés) : en-tête, tableau des ascenseurs, délai de modernisation */
 function readFicheATK(lines, f){
   const all = lines.map(l => l.t).join("\n"); if (!/\batk\b|www\.atk\.be/i.test(all)) return;
@@ -22113,6 +22221,7 @@ function readFiche(lines){
     if (!f.lieuCp) { const m2 = f.lieu.match(/^(.*?)[,\s-]+([1-9]\d{3}\s+[A-ZÀ-Üa-zà-ÿ'’\- ]+)$/); if (m2) { f.lieu = m2[1].trim(); f.lieuCp = m2[2].trim(); } else { const m3 = f.lieu.match(/^(.*)\s+-\s+([A-ZÀ-Ü][A-Za-zÀ-ÿ'’\-]+(?:-[A-Za-zÀ-ÿ'’]+)*)$/); if (m3) { f.lieu = m3[1].trim(); f.lieuCp = m3[2].trim(); } } } }
   if (f.entretien) f.entretien = titleCase(f.entretien);
   readFicheATK(lines, f);
+  readFicheVH(lines, f);
   if (f.charge && /\d+\s*pers/i.test(f.charge) && !f.personnes) { const pm = f.charge.match(/(\d+)\s*pers\.?/i); f.personnes = pm[1] + " pers."; f.charge = f.charge.replace(pm[0], "").replace(/^[\s\-–·/]+|[\s\-–·/]+$/g, ""); }
   if (f.marque) f.marque = titleCase(f.marque);
   // entraînement déduit des caractéristiques (jamais du texte général : les listes de contrôle citent tout)
@@ -22188,7 +22297,7 @@ function stopPhrase(lines){
 }
 function readMeta(text){
   const n = norm(text), m = {};
-  const orgs = [["van hellen","Van Hellen"],["vanhellen","Van Hellen"],["normec btv","Normec BTV"],["vincotte","Vinçotte"],["btv","BTV"],["sgs","SGS"],["normec","Normec"],["konhef","Konhef"],["ocb","OCB"],["procontrol","Procontrol"],["aib","AIB-Vinçotte"],["kiwa","Kiwa"],["certinergie","Certinergie"],["atk","ATK"],["atk be","ATK"]];
+  const orgs = [["van hemelen","Van Hemelen"],["vanhemelen","Van Hemelen"],["van hellen","Van Hellen"],["vanhellen","Van Hellen"],["normec btv","Normec BTV"],["vincotte","Vinçotte"],["btv","BTV"],["sgs","SGS"],["normec","Normec"],["konhef","Konhef"],["ocb","OCB"],["procontrol","Procontrol"],["aib","AIB-Vinçotte"],["kiwa","Kiwa"],["certinergie","Certinergie"],["atk","ATK"],["atk be","ATK"]];
   for (const [k,v] of orgs) if (new RegExp("\\b"+k+"\\b").test(n)) { m.organisme = v; break; }
   const d = text.match(/\b(\d{1,2}[\/.-]\d{1,2}[\/.-](?:19|20)\d{2})\b/); if (d) m.date_rapport = d[1];
   const cnt = rx => (n.match(rx) || []).length;
@@ -22394,11 +22503,12 @@ function analyseLines(lines, lang){
       e: lang === "nl" ? "Het verslag vraagt enkel te bewijzen dat het bestaande onderdeel een veiligheidscomponent is (EG-conformiteitsverklaring): administratief, geen werk." : "Le rapport demande seulement de prouver que l'élément existant est un composant de sécurité (déclaration de conformité CE) : démarche documentaire, pas de travaux.",
       s: lang === "nl" ? "De EG-verklaring opzoeken in het veiligheidsdossier of bij de fabrikant en aan de EDTC bezorgen. Enkel als ze onvindbaar is: het onderdeel vervangen (zie voorgestelde codes)." : "Retrouver la déclaration CE dans le dossier de sécurité ou auprès du fabricant et la transmettre au SECT. Seulement si elle est introuvable : remplacer l'élément (voir codes proposés)."};
     if (b.kind === "inf" && rec.source === "none" && MOD_OVERDUE_RX.test(norm(b.body)) && !/manque(nt)? les rapports|rapports? .{0,40}manquant|ontbreken/.test(norm(b.body))) rec = {...rec, e:MOD_OVERDUE[lang].e, s:MOD_OVERDUE[lang].s, zone:"GEN", code:"DR2240", conf:"probable", source:"theme"};
-    return mkRow({ref:b.ref, page:b.page, statut:stx.st, statusGuess:!stx.sure, texte:cleanBody(b.body).slice(0,1200),
+    const catTxt = b.cat ? (T[lang].vhCat || {})[b.cat] : "";
+    return mkRow({ref:b.ref, page:b.page, statut:stx.st, statusGuess:!stx.sure, texte:((catTxt ? catTxt + " : " : "") + cleanBody(b.body)).slice(0,4000),
       explication:rec.e, solution:rec.s, code:rec.code, intitule:rec.intitule, zone:rec.zone, source:rec.source, confiance:rec.conf, alts:rec.alts, warn:rec.warn,
-      mesure:measureOf(b.body, lang), include: stx.st === "remedier" && stx.sure, linked: !!rec.linked, remConcl, rappel:rappel.replace(/[()]/g, "")});
+      mesure: b.cat || b.kind === "ar" ? "" : measureOf(b.body, lang), include: stx.st === "remedier" && stx.sure, linked: !!rec.linked, remConcl, rappel:rappel.replace(/[()]/g, "")});
   });
-  const rc = method === "atk" ? (() => { // comptage indépendant : constats écrits en face d'un libellé « - … : », plus les puces de la rubrique 3.2
+  const rc = method === "vh" ? (() => { const h = lines.findIndex(l => /^\s*Infractions\s*[–-]\s*Remarques/i.test(l.t)); let n = 0, avis = false; for (const l of lines.slice(h + 1)) { if (/^\s*Exigences r[ée]glementaires/i.test(l.t)) break; if (/^\s*-\s*(Avis|Observations?)\b/i.test(l.t)) avis = true; else if (/^\s*-\s*(Inscriptions|Risques|Infractions|Remarques)/i.test(l.t)) avis = false; if (!avis && /^\s*[●•■]/.test(l.t)) n++; } return {count:n, missing:[]}; })() : method === "atk" ? (() => { // comptage indépendant : constats écrits en face d'un libellé « - … : », plus les puces de la rubrique 3.2
       let n = 0, inMod = false; const s0 = marked.findIndex(l => /^\s*2\.2\b|Risques inh[ée]rents? [àa] la salle/i.test(l.t));
       for (const l of marked.slice(Math.max(0, s0))) { const t = l.t.trim(); if (/^4\.\s*Conclusion|^3\.3/i.test(t)) break; if (/modernisations? [àa] prendre/i.test(t)) { inMod = true; continue; }
         if (!inMod && /^[-–]\s/.test(t)) { const r = t.split(/\s+/).filter(x => x.startsWith("⟫")).map(x => x.slice(1)).join(" "); if (r && !/^(voir rubrique|pas d.application)/i.test(r)) n++; }
@@ -22427,13 +22537,14 @@ function analyseLines(lines, lang){
   if (fiche.fab && method === "atk") meta.appareil = fiche.fab;
   if (fiche.delaiMod && !meta.echeance) { meta.echeance = fiche.delaiMod; const iso = x => x.split("/").reverse().join("-"); if (meta.date_rapport && iso(fiche.delaiMod) < iso(meta.date_rapport.replace(/[.-]/g, "/"))) meta.echeanceDepassee = "1"; }
   if (fiche.attestCodes) meta.alerteAttest = fiche.attestCodes;
+  if (method === "vh") { if (fiche.arDate) meta.analyse = fiche.arDate; if (fiche.examen) meta.examen = fiche.examen; if (fiche.dateRapport) meta.date_rapport = fiche.dateRapport; }
   if (fiche._sgs) { if (fiche.fab) meta.appareil = fiche.fab; if (fiche.examen) meta.examen = fiche.examen; if (fiche.dateRapport) meta.date_rapport = fiche.dateRapport; if (fiche.prochain) meta.prochain = fiche.prochain;
     const ar = [fiche.ar2, fiche.ar1].filter(Boolean); if (ar.length) meta.analyse = ar.join(" (1re : ") + (ar.length > 1 ? ")" : ""); if (fiche.attestation) meta.attestation = fiche.attestation; }
   // rapport sans remarque (« Remarques : nihil / néant / geen ») — résultat valable, pas un échec de lecture
   meta.sansRemarque = /(remarques|opmerkingen|infractions|inbreuken)\s*:?\s*(nihil|neant|aucune?|geen|n\/a|\/)(\s|$)/.test(norm(full))  || meta.conclusion === "A";
   if (fiche.fab && !meta.appareil) meta.appareil = fiche.fab;
   if (fiche.entretien) meta.entretien = fiche.entretien;
-  if (!meta.prochain && meta.examen && fiche.periodicite) { const mo = /semest|halfjaar/i.test(fiche.periodicite) ? 6 : /trimest|kwartaal/i.test(fiche.periodicite) ? 3 : /annuel|jaarlijks/i.test(fiche.periodicite) ? 12 : 0;
+  if (!meta.prochain && meta.examen && fiche.periodicite && fiche.typeRapport !== "ar") { const mo = /semest|halfjaar/i.test(fiche.periodicite) ? 6 : /trimest|kwartaal/i.test(fiche.periodicite) ? 3 : /annuel|jaarlijks/i.test(fiche.periodicite) ? 12 : 0;
     if (mo) { const [dd, mm, yy] = meta.examen.split("/").map(Number); const dt = new Date(yy, mm - 1 + mo, dd); meta.prochain = `${String(dt.getDate()).padStart(2, "0")}/${String(dt.getMonth() + 1).padStart(2, "0")}/${dt.getFullYear()} (${lang === "nl" ? "berekend" : "calculé"} : ${fiche.periodicite})`; } }
   return {meta, rows, check:{count: rc.count, missing: rc.missing, annonce: meta.annonce || ""}, textLen: full.replace(/\s/g,"").length, pages: new Set(lines.map(l => l.p).filter(Boolean)).size, method};
 }
@@ -22767,7 +22878,7 @@ function sectOf(a){ const l = (((a && a.meta) || {}).conclusion || "").toUpperCa
   return {letter: l || "?", grp}; }
 function dossierSect(d){ return d.appareils.map(sectOf).reduce((w, s) => SECT_RANK[s.grp] > SECT_RANK[w.grp] ? s : w, {letter:"?", grp:"none"}); }
 function prioOf(r, a){
-  if (r.statut === "remedier") return (sectOf(a).grp === "stop" && !isAR(a)) || /^[CDE]$/.test(r.remConcl || "") || /\(risque\s*:\s*[^)]*\bTH\b/.test(r.texte || "") ? 1 : 2;
+  if (r.statut === "remedier") return (sectOf(a).grp === "stop" && !isAR(a)) || /^[CDE]$/.test(r.remConcl || "") || /\(risque\s*:\s*[^)]*\bTH\b/.test(r.texte || "") || /^(Risque grave|Ernstig risico)/.test(r.texte || "") ? 1 : 2;
   if (r.statut === "surveiller" && r.linked) return 2; // lié à une infraction (échéance dépassée)
   return r.statut === "surveiller" ? 3 : 4;
 }
@@ -22893,7 +23004,7 @@ function renderRecap(){
 function renderDossier(){
   if (!S.dossier) return;
   $("#example-flag").classList.toggle("hidden", !S.dossier.exemple);
-  renderClient(); renderApps(); fillAppForm(); renderMeta(); renderBanner(); renderTiles(); renderTable(); renderNotCovered(); renderRecap(); refreshBtn();
+  renderClient(); renderApps(); fillAppForm(); renderMeta(); renderBanner(); renderTiles(); renderTable(); renderNotCovered(); renderRecap(); renderClientText(); refreshBtn();
 }
 const rowById = id => curApp().rows.find(r => r.id === id);
 const refreshBtn = () => { $("#analyze").disabled = !S.file && !$("#paste").value.trim(); };
@@ -22939,7 +23050,7 @@ async function analyzeInner(){
   const devCount = new Set(lines.map(l => (l.t.match(/\bno\.?\s*fabr\.?\s*:?\s*([A-Z0-9][A-Z0-9-]{3,})/i) || [])[1]).filter(Boolean)).size;
   if ((res.meta._pagesAnnoncees && res.pages && res.pages < res.meta._pagesAnnoncees) || (res.meta._appAnnonces > 1 && devCount && devCount < res.meta._appAnnonces))
     res.meta.incomplet = L.incomplete(res.pages, res.meta._pagesAnnoncees, devCount, res.meta._appAnnonces);
-  Object.assign(a, {meta:res.meta, rows:res.rows, check:res.check, outLang:lang, fichier: S.file ? S.file.name : "", analyseLe: nowIso()});
+  Object.assign(a, {meta:res.meta, rows:res.rows, check:res.check, outLang:lang, fichier: S.file ? S.file.name : "", analyseLe: nowIso(), texteClient:""});
   S.undo = previous ? {appId:a.id, data:previous} : null;
   // Remplissage automatique depuis le rapport (sans écraser ce que l'utilisateur a saisi)
   const fi = res.meta.fiche || {}, D = S.dossier;
@@ -23043,6 +23154,11 @@ function bindDossier(){
   $("#x-docx").addEventListener("click", exportDocx);
   $("#x-xlsx").addEventListener("click", exportXlsx);
   $("#x-copy").addEventListener("click", exportCopy);
+  $("#x-print").addEventListener("click", printTable);
+  $("#ct-regen").addEventListener("click", () => { curApp().texteClient = ""; renderClientText(true); persist(); });
+  $("#ct-copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("#client-text").value); toast(T[S.lang].ctCopied); } catch (e) { $("#client-text").select(); document.execCommand("copy"); toast(T[S.lang].ctCopied); } });
+  $("#ct-print").addEventListener("click", printClientText);
+  $("#client-text").addEventListener("input", e => { curApp().texteClient = e.target.value; persist(); });
 }
 function takeFile(f){ if (!f) return; if (!/\.pdf$/i.test(f.name) && f.type !== "application/pdf") { showMsg(T[S.lang].notPdf(f.name), "warn"); return; } S.file = f; showMsg(T[S.lang].fileReady(f.name), "info"); $("#file-info").innerHTML = `<span class="file-chip">${esc(f.name)} · ${(f.size / 1048576).toFixed(1)} Mo</span>`; refreshBtn(); }
 
@@ -23056,7 +23172,7 @@ function clientPairs(lang){
 function extraFiche(a, lang){
   const L = T[lang], fi = ((a.meta || {}).fiche) || {};
   return [[L.fxLieu, [fi.lieu, fi.lieuCp].filter(Boolean).join(", ")], [L.fxMise, fi.miseService], [L.fxLevage, fi.levage], [L.fxAcces, fi.acces], [L.fxPrecision, fi.precision], [L.fxLimVit, fi.limVitesse],
-    [L.fxProprio, fi.proprietaire], [L.fxGest, fi.gestionnaire], [L.fxPeriod, fi.periodicite], [L.fxRefRap, fi.refRapport], [L.fxEntrRaw, fi.entrainement], [L.fxInsp, fi.inspecteur], [L.fxPara, fi.testPara], [L.fxHist, fi.historique], [L.fxDossierSecu, fi.dossierSecu], [L.fxNatureBat, fi.natureBat], [L.fxLifts, fi.lifts && fi.lifts.length > 1 ? fi.lifts.map(x => x.num).join(" – ") : ""], [L.fxAttest, fi._sgs ? (fi.attestation || L.fxAttestNone) : fi.attestation]].filter(x => x[1]);
+    [L.fxProprio, fi.proprietaire], [L.fxGest, fi.gestionnaire], [L.fxPeriod, fi.periodicite], [L.fxRefRap, fi.refRapport], [L.fxEntrRaw, fi.entrainement], [L.fxInsp, fi.inspecteur], [L.fxPara, fi.testPara], [L.fxHist, fi.historique], [L.fxDernierEntretien, fi.dernierEntretien], [L.fxDossierSecu, fi.dossierSecu], [L.fxNatureBat, fi.natureBat], [L.fxLifts, fi.lifts && fi.lifts.length > 1 ? fi.lifts.map(x => x.num).join(" – ") : ""], [L.fxAttest, fi._sgs ? (fi.attestation || L.fxAttestNone) : fi.attestation]].filter(x => x[1]);
 }
 function appPairs(a, i, lang){
   const L = T[lang], m = a.meta || {}, fi = m.fiche || {};
@@ -23083,6 +23199,86 @@ function conclPairs(a, lang){
   (m.mesures || []).filter(x => x.nc && x.nc.length).forEach(x => out.push([L.mesTitle, `${x.lib} : ${L.mesLine(x)}`]));
   [m.lectureScan ? L.ocrNote : "", m.incomplet, m.carresPuces ? L.squaresNote : ""].filter(Boolean).forEach(n => out.push([L.docNotes, n]));
   return out;
+}
+
+/* ---------- Texte explicatif pour le client & impression (v2.7) ---------- */
+const shortTxt = (t, n = 170) => { t = String(t || "").replace(/^(?:Inscriptions obligatoires|Risque grave – mesures immédiates|Modernisation nécessaire|Avis|Verplichte opschriften|Ernstig risico – onmiddellijke maatregelen|Modernisering nodig|Advies)\s:\s/, "").split(/\n(?!\s*-\s)/)[0].replace(/\s+/g, " ").trim(); const i = t.search(/[.;](\s|$)/); if (i > 25 && i < n) t = t.slice(0, i + 1); if (t.length > n) { t = t.slice(0, n); t = t.slice(0, Math.max(t.lastIndexOf(" "), 40)).replace(/[\s,;:–-]+$/, "") + "…"; } return t; };
+const forClient = t => String(t || "").replace(/\s*[—–-]\s*code[^.]*$/i, "").replace(/\s*\((?:codes?\s*)?(?:DR|MR|GR|M)\d{4}[^)]*\)/g, "").replace(/\s*\((?:sous-traitance|onderaanneming)\)/gi, "").replace(/\s*\bcodes?\s+(?:DR|MR|GR)\d{4}\b/gi, "").replace(/\s{2,}/g, " ").replace(/\s+([.,;])/g, "$1").trim();
+const cap1 = t => t ? t[0].toUpperCase() + t.slice(1) : t;
+function clientText(apps, lang){
+  const fr = lang !== "nl", d = S.dossier, c = ensureClient(d).client, out = [];
+  const nom = S.user && S.user.nom ? S.user.nom : "";
+  apps.forEach(({a, i}) => {
+    const m = a.meta || {}, fi = m.fiche || {}, s = sectOf(a), ar = isAR(a) || fi.typeRapport === "ar";
+    const rows = a.rows.filter(r => r.statut !== "info"), rem = rows.filter(r => r.statut === "remedier"), urg = rem.filter(r => prioOf(r, a) === 1);
+    const lieu = [c.immRue || fi.immRue || fi.lieu, c.immCp || fi.immCp || fi.lieuCp].filter(Boolean).join(", ");
+    const app = [a.numero || fi.fab, [fi.marque, fi.annee && "(" + fi.annee + ")"].filter(Boolean).join(" ")].filter(Boolean).join(" – ");
+    const org = m.organisme || (fr ? "l'organisme de contrôle" : "het keuringsorganisme"), dt = m.examen || m.date_rapport || "";
+    const P = [];
+    if (fr) {
+      P.push(`Objet : ${ar ? "analyse de risques" : "rapport de contrôle"} de votre ascenseur${app ? " " + app : ""}${lieu ? " – " + lieu : ""}`);
+      P.push(`Madame, Monsieur,`);
+      P.push(`${dt ? "Le " + dt + ", " : ""}${org} a ${ar ? "réalisé l'analyse de risques" : "contrôlé"} de l'ascenseur${lieu ? " situé " + lieu : ""}. Voici, en clair, ce que contient ce rapport${m.organisme ? "" : ""}.`);
+      if (ar) P.push(`Une analyse de risques compare l'ascenseur aux règles de sécurité actuelles (arrêté royal du 9 mars 2003). Elle ne dit pas que l'appareil est en panne : elle liste ce qu'il faut moderniser pour atteindre le niveau de sécurité exigé aujourd'hui. Le rapport relève ${rem.length} point${rem.length > 1 ? "s" : ""} à mettre en ordre${rows.length > rem.length ? ` et ${rows.length - rem.length} avis (recommandation${rows.length - rem.length > 1 ? "s" : ""})` : ""}.`);
+      else if (s.grp === "stop") P.push(`Conclusion du rapport : l'organisme estime que l'ascenseur ne peut plus être utilisé tant que les points ci-dessous ne sont pas corrigés.${m.conclusionTexte || m.arretTexte ? " Le rapport précise : « " + (m.conclusionTexte || m.arretTexte) + " »" : ""}`);
+      else if (s.grp === "b") P.push(`Conclusion du rapport : l'ascenseur peut rester en service, mais ${rem.length} point${rem.length > 1 ? "s doivent" : " doit"} être corrigé${rem.length > 1 ? "s" : ""} avant la prochaine visite de l'organisme.`);
+      else if (s.grp === "ok") P.push(`Conclusion du rapport : rien d'anormal n'a été constaté.`);
+      if (urg.length && ar) P.push(`${urg.length} de ces points ${urg.length > 1 ? "sont classés" : "est classé"} comme risque grave : l'organisme demande des mesures immédiates. Nous vous conseillons de les traiter en priorité.`);
+      if (m.echeance && m.echeanceDepassee) P.push(`Pour un ascenseur de cet âge, la réglementation fixait la fin des travaux de modernisation au ${m.echeance}. Ce délai est dépassé : il est important de lancer les travaux sans attendre.`);
+      if (m.alerteAttest) P.push(`Le rapport indique aussi qu'aucune attestation de régularisation n'a encore été délivrée pour cet ascenseur.`);
+      if (rows.length) { P.push(`Les points relevés (texte du rapport entre guillemets) :`); rows.forEach((r, k) => P.push(`${k + 1}. ${prioOf(r, a) === 1 && ar ? "[Risque grave] " : r.statut === "surveiller" ? "[Avis] " : ""}« ${shortTxt(r.texte, 200)} »${r.explication ? "\n   Pourquoi : " + forClient(shortTxt(r.explication, 240)) : ""}${r.solution ? "\n   Solution : " + cap1(forClient(shortTxt(r.solution, 220))) : ""}`)); }
+      const nc = rem.filter(r => !r.code);
+      P.push(`Prochaines étapes :\n- nous vous remettons une offre pour les travaux de mise en conformité${d.refOffre ? " (réf. " + d.refOffre + ")" : ""} ; si certains points n'en font pas partie, nous vous l'indiquerons clairement ;\n- une fois les travaux terminés, l'organisme de contrôle revient vérifier l'ascenseur${ar ? " et délivre l'attestation de régularisation" : " et lève les remarques"}.${nc.length ? "\nCertains points (n° " + nc.map(r => rows.indexOf(r) + 1).join(", ") + ") demandent une vérification sur place ou relèvent du bâtiment ; nous en parlerons ensemble." : ""}`);
+      P.push(`Je reste à votre disposition pour toute question ou pour une visite sur place.\n\nBien cordialement,${nom ? "\n" + nom : ""}`);
+    } else {
+      P.push(`Betreft: ${ar ? "risicoanalyse" : "keuringsverslag"} van uw lift${app ? " " + app : ""}${lieu ? " – " + lieu : ""}`);
+      P.push(`Geachte mevrouw, geachte heer,`);
+      P.push(`${dt ? "Op " + dt + " heeft " : ""}${org} ${ar ? "de risicoanalyse uitgevoerd" : "de lift gekeurd"}${lieu ? " (" + lieu + ")" : ""}. Hieronder leggen we in eenvoudige woorden uit wat het verslag bevat.`);
+      if (ar) P.push(`Een risicoanalyse vergelijkt de lift met de huidige veiligheidsregels (koninklijk besluit van 9 maart 2003). Ze zegt niet dat de lift defect is: ze somt op wat gemoderniseerd moet worden. Het verslag vermeldt ${rem.length} punt${rem.length > 1 ? "en" : ""} om in orde te brengen${rows.length > rem.length ? ` en ${rows.length - rem.length} advies` : ""}.`);
+      else if (s.grp === "stop") P.push(`Besluit van het verslag: volgens het keuringsorganisme mag de lift niet meer gebruikt worden zolang onderstaande punten niet verholpen zijn.`);
+      else if (s.grp === "b") P.push(`Besluit van het verslag: de lift mag in dienst blijven, maar ${rem.length} punt${rem.length > 1 ? "en moeten" : " moet"} verholpen worden vóór het volgende bezoek.`);
+      else if (s.grp === "ok") P.push(`Besluit van het verslag: er werd niets abnormaals vastgesteld.`);
+      if (urg.length && ar) P.push(`${urg.length} van deze punten ${urg.length > 1 ? "zijn" : "is"} een ernstig risico: het organisme vraagt onmiddellijke maatregelen.`);
+      if (m.echeance && m.echeanceDepassee) P.push(`Voor een lift van deze leeftijd moesten de moderniseringswerken klaar zijn op ${m.echeance}. Die termijn is verstreken.`);
+      if (rows.length) { P.push(`De vastgestelde punten (tekst van het verslag tussen aanhalingstekens):`); rows.forEach((r, k) => P.push(`${k + 1}. ${prioOf(r, a) === 1 && ar ? "[Ernstig risico] " : r.statut === "surveiller" ? "[Advies] " : ""}« ${shortTxt(r.texte, 200)} »${r.explication ? "\n   Waarom: " + forClient(shortTxt(r.explication, 240)) : ""}${r.solution ? "\n   Oplossing: " + cap1(forClient(shortTxt(r.solution, 220))) : ""}`)); }
+      P.push(`Volgende stappen:\n- wij bezorgen u een offerte voor de conformiteitswerken${d.refOffre ? " (ref. " + d.refOffre + ")" : ""}; punten die er niet in zitten, melden we u duidelijk;\n- na de werken komt het keuringsorganisme de lift opnieuw controleren${ar ? " en levert het regularisatieattest af" : ""}.`);
+      P.push(`Voor vragen of een bezoek ter plaatse sta ik tot uw beschikking.\n\nMet vriendelijke groeten,${nom ? "\n" + nom : ""}`);
+    }
+    out.push((apps.length > 1 ? "— " + appName(a, i) + " —\n\n" : "") + P.join("\n\n"));
+  });
+  return out.join("\n\n\n");
+}
+function renderClientText(force){
+  const el = $("#client-text"); if (!el || !S.dossier) return;
+  const a = curApp(), lang = a.outLang || S.lang;
+  if (!force && a.texteClient) { el.value = a.texteClient; return; }
+  el.value = a.rows.length ? clientText([{a, i:S.appIdx}], lang) : "";
+}
+function printHtml(html){
+  const pa = $("#print-area"); if (pa.parentNode !== document.body) document.body.appendChild(pa); pa.innerHTML = html; document.body.classList.add("printing");
+  const done = () => { document.body.classList.remove("printing"); pa.innerHTML = ""; window.removeEventListener("afterprint", done); };
+  window.addEventListener("afterprint", done); setTimeout(() => window.print(), 50);
+}
+function printTable(){
+  const lang = docLang(), L = T[lang], d = S.dossier, c = ensureClient(d).client, apps = scopeApps();
+  const head = `<h1>${esc(L.prTitle)}</h1><div class="pr-meta">${clientPairs(lang).filter(p => p[1]).map(([k, v]) => `<span><b>${esc(k)} :</b> ${esc(v)}</span>`).join("")}</div>`;
+  const body = apps.map(({a, i}) => {
+    const m = a.meta || {}, s = sectOf(a), fi = m.fiche || {};
+    const info = [appName(a, i), m.organisme, fi.refRapport || c.refRapport, m.date_rapport, isAR(a) && !m.conclusion ? L.arBanner(a.rows.filter(r => r.statut === "remedier").length) : `${L.sectConcl} ${m.conclusionCode || s.letter} — ${L.sect[s.grp]}`].filter(Boolean).join(" · ");
+    const rows = a.rows.map((r, k) => `<tr class="pr-${r.statut}${prioOf(r, a) === 1 ? " pr-p1" : ""}"><td>${k + 1}${r.ref && String(r.ref) !== String(k + 1) ? `<br><small>${esc(r.ref)}</small>` : ""}</td><td>${esc(L.prio[r.statut] || "")}</td><td>${esc(r.texte)}</td><td>${esc(r.explication || "")}</td><td>${esc(r.solution || "")}</td><td class="mono"><b>${esc(r.code || "—")}</b></td><td>${esc(r.code ? rowLabel(r, lang) : L.noCode)}</td><td>${r.include ? esc(L.yes) : esc(L.no)}</td></tr>`).join("");
+    const rec = recapData([{a, i}]), nums = e => a.rows.map((r, k) => r.include && r.code === e.code && rowLabel(r, lang) === e.lib ? k + 1 : null).filter(Boolean).join(", ");
+    const nc = a.rows.map((r, k) => ({r, k})).filter(x => x.r.statut === "remedier" && (!x.r.code || !x.r.include));
+    return `<h2 class="${s.grp === "stop" ? "pr-stop" : ""}">${esc(info)}</h2>
+      <table class="pr-t"><thead><tr>${L.prCols.map(x => `<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>
+      <h3>${esc(L.prRecap)}</h3><table class="pr-t pr-recap"><thead><tr>${L.prRecapCols.map(x => `<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${rec.map(e => `<tr><td class="mono"><b>${esc(e.code)}</b></td><td>${esc(e.lib)}</td><td>1</td><td>${esc(nums(e))}</td></tr>`).join("")}</tbody></table>
+      ${isAR(a) || fi.typeRapport === "ar" ? `<p class="pr-hint">${esc(L.prGeneral)}</p>` : ""}
+      ${nc.length ? `<h3>${esc(L.prNoCode)}</h3><ul>${nc.map(x => `<li>n° ${x.k + 1} — ${esc(shortTxt(x.r.texte, 160))}</li>`).join("")}</ul>` : ""}`;
+  }).join('<div class="pr-break"></div>');
+  printHtml(head + body + `<p class="pr-foot">${esc(L.prFoot)} — Application Ascenseur Control v${esc(APP_VERSION)}</p>`);
+}
+function printClientText(){
+  const t = $("#client-text").value || "";
+  printHtml(`<div class="pr-letter">${esc(t).replace(/\n/g, "<br>")}</div>`);
 }
 /* ===================== Exports ===================== */
 function scopeApps(){ const all = S.dossier.appareils.map((a, i) => ({a, i})); return $("#x-scope").value === "app" ? [all[S.appIdx]] : all; }
@@ -23145,7 +23341,7 @@ async function exportDocx(){
   children.push(...kvTable(L.docClient, clientPairs(lang)));
   if (apps.length > 1) { const w = dossierSect({appareils: apps.map(x => x.a)}); children.push(P(`${L.clWorst} : ${w.letter} — ${L.sect[w.grp]}`, {bold:true, color:(SC[w.grp] || ["5B6672"])[0], before:120})); }
   apps.forEach(({a, i}) => {
-    const rows = sortedRows(a, a.rows.filter(r => r.include));
+    const rows = sortedRows(a, a.rows.filter(r => r.include || r.statut !== "info"));
     if (apps.length > 1 || a.nom || a.numero) children.push(P(appName(a, i), {size:24, bold:true, color:BLUE, before:240, keepNext:true}));
     children.push(banner({...sectOf(a), code:(a.meta || {}).conclusionCode, texte:((a.meta || {}).conclusionTexte ? (a.meta.conclusionTexte + (a.meta.conclusionSource === "type" ? " (" + L.conclType + ")" : "")) : (a.meta || {}).arretTexte)}), P("", {size:8}));
     const cp = conclPairs(a, lang).filter(([k]) => k && k !== L.docConcl), sg = sectOf(a).grp; // la bannière reprend déjà lettre + texte
@@ -23165,6 +23361,10 @@ async function exportDocx(){
     if (data.length) children.push(table(L.recapCols, RW, data.map(e => new D.TableRow({cantSplit:true, children:[cell(e.code, RW[0], {bold:true}), cell(e.lib || "—", RW[1]), cell(String(e.qty), RW[2]), cell([...e.apps].join(", "), RW[3])]}))));
     else children.push(P(L.recapEmpty));
   }
+  // texte explicatif pour le client (celui de l'écran s'il a été modifié)
+  apps.forEach(({a, i}) => { const t = a.texteClient || clientText([{a, i}], lang); if (!t) return;
+    children.push(P(L.ctTitle + (apps.length > 1 ? " — " + appName(a, i) : ""), {size:24, bold:true, color:ORANGE, before:300, keepNext:true}));
+    t.split(/\n/).forEach(line => children.push(P(line, {size:19}))); });
   const doc = new D.Document({sections:[{properties:{page:{size:{orientation:D.PageOrientation.LANDSCAPE, width:11906, height:16838}, margin:{top:800, bottom:800, left:800, right:800}}}, children}]});
   await save(fileBase() + ".docx", await D.Packer.toBlob(doc));
 }
