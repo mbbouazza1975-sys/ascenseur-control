@@ -334,6 +334,14 @@ tbody tr.grp th{text-align:left;background:var(--bg);padding:8px 10px;font-size:
 .pb-meta{font-size:13.5px;color:var(--ink)}
 .pb-meta b{font-weight:800}
 
+
+/* v2.6 : conclusions C/D/E bien visibles, autres données du rapport */
+.fa-extra-h{margin:16px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+.prio-banner.sect-stop{border-width:3px;box-shadow:0 0 0 3px var(--sect-stop-soft)}
+.prio-banner.sect-stop .pb-alert,.prio-banner .pb-alert{color:#fff !important;}
+.prio-banner.sect-stop .pb-alert{font-size:15px;line-height:1.3;padding:8px 12px;white-space:normal}
+.prio-banner.sect-stop .pb-letter{background:var(--sect-stop);color:#fff}
+.sr-banner.sect-stop{border-width:3px}
 </style>
 </head>
 <body>
@@ -501,6 +509,8 @@ tbody tr.grp th{text-align:left;background:var(--bg);padding:8px 10px;font-size:
       <div><dt data-i18n="faEntretien"></dt><dd id="fa-entretien"></dd></div>
       <div><dt data-i18n="faCe"></dt><dd id="fa-ce"></dd></div>
     </dl>
+    <h3 class="fa-extra-h" data-i18n="faExtra"></h3>
+    <dl class="kv" id="fa-extra"></dl>
   </section>
 
   <section id="sr-card" class="panel" aria-labelledby="sr-h">
@@ -510,7 +520,7 @@ tbody tr.grp th{text-align:left;background:var(--bg);padding:8px 10px;font-size:
       <div><strong id="sr-word"></strong><p id="sr-explain"></p></div>
       <label class="sr-edit"><span data-i18n="srEdit"></span>
         <select id="sr-letter-edit" class="statut">
-          <option value="">—</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>N</option><option>T</option><option>V</option>
+          <option value="">—</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>X</option><option>N</option><option>T</option><option>V</option>
         </select></label>
     </div>
     <dl class="kv">
@@ -21351,7 +21361,8 @@ fr:{
  dossierTitle:"Dossier", dNew:"+ Nouveau dossier", dSaveFile:"Sauvegarder le dossier (fichier)",
  dNom:"N° d'ascenseur Orona et nom du dossier (à saisir)", dNomPh:"ex. 4171083 – Statuaires 48", dAdresse:"Adresse", dClient:"Syndic / gestionnaire (c/o)", dOffre:"Réf. offre",
  appsTitle:"Appareils du dossier", aAdd:"+ Appareil", aDup:"Dupliquer l'appareil", aDel:"Supprimer l'appareil",
- aNom:"Nom de l'appareil", aNomPh:"ex. Bloc A, Ascenseur 1", aNum:"N° de fabrication (rapport)", aOrona:"N° d'ascenseur Orona", aOronaPh:"à saisir (pas dans le rapport)", fabShort:"fab.", appDefault:n=>`Appareil ${n}`, toEnter:"à saisir", codesTitle:"Liste des codes de solution (DR / MR)", codesLoad:"Charger la liste des codes (Excel, CSV, JSON)", codesClear:"Retirer la liste chargée", codesCount:n=>`${n} codes avec intitulé`, codesFromFile:(f,d)=>`fichier « ${f} » chargé le ${d}`, codesFromRef:(n,v)=>`référentiel v${v}${n ? " (" + n + ")" : ""}`, codesNone:"Aucune liste chargée : les intitulés exacts des codes ne peuvent pas s'afficher. Chargez le fichier Excel des codes Orona.", codesLoaded:(n,f)=>`${n} codes chargés depuis « ${f} ». Les intitulés du tableau sont mis à jour.`, codesNoLib:n=>`Attention : ${n} code(s) sans intitulé dans ce fichier.`, libMissing:"intitulé inconnu : chargez la liste des codes", arBanner:n=>`Analyse de risques — ${n} point(s) à remédier (cases AM cochées)`, delaiDepasse:d=>`Délai de modernisation dépassé (case cochée : ${d})`, mesTitle:"Mesures de l'annexe non conformes (recalculées : valeur mesurée < valeur exigée)", mesLine:x=>`mesuré ${x.nc.join(" / ")} ${x.unit} pour ${x.req} ${x.unit} exigés` + (x.ncTol.length === x.nc.length ? " (hors tolérance de 20 %)" : x.ncTol.length ? ` (${x.ncTol.join(" / ")} ${x.unit} hors tolérance de 20 %)` : " (dans la tolérance de 20 %)"), ocrStart:"Lecture du document scanné…", ocrProg:(p,n)=>`Lecture du scan : page ${p} / ${n}…`, ocrNote:"Ce PDF ne contenait pas de texte : il a été lu par reconnaissance de caractères (OCR, hors-ligne) et les cases ■ □ ont été détectées sur l'image. Relisez les références et les textes avant envoi.", squaresNote:"Dans ce rapport, les carrés noirs ■ servent de puces devant chaque point (ex. Van Hellen) : ils n'ont pas été lus comme « à remédier ». Vérifiez le statut de chaque ligne.", rappelTxt:r=>`Remarque répétée (${r}) : risque de conclusion plus sévère au prochain contrôle.`, remConclTxt:c=>`Cette remarque donne à elle seule une conclusion ${c} : priorité absolue.`, pbLbl:["urgent(s)","à traiter","à surveiller"], conclType:"texte type, non trouvé dans le rapport", nameMissing:"n° d'ascenseur Orona et nom du dossier à saisir", pbCounts:(p1,p2,p3)=>[p1 ? `${p1} urgent(s)` : "", `${p2} à traiter`, p3 ? `${p3} à surveiller` : ""].filter(Boolean), pbNone:"Aucun point à remédier",
+ aNom:"Nom de l'appareil", aNomPh:"ex. Bloc A, Ascenseur 1", aNum:"N° de fabrication (rapport)", aOrona:"N° d'ascenseur Orona", aOronaPh:"à saisir (pas dans le rapport)", fabShort:"fab.", appDefault:n=>`Appareil ${n}`, toEnter:"à saisir", codesTitle:"Liste des codes de solution (DR / MR)", codesLoad:"Charger la liste des codes (Excel, CSV, JSON)", codesClear:"Retirer la liste chargée", codesCount:n=>`${n} codes avec intitulé`, codesFromFile:(f,d)=>`fichier « ${f} » chargé le ${d}`, codesFromRef:(n,v)=>`référentiel v${v}${n ? " (" + n + ")" : ""}`, codesNone:"Aucune liste chargée : les intitulés exacts des codes ne peuvent pas s'afficher. Chargez le fichier Excel des codes Orona.", codesLoaded:(n,f)=>`${n} codes chargés depuis « ${f} ». Les intitulés du tableau sont mis à jour.`, codesNoLib:n=>`Attention : ${n} code(s) sans intitulé dans ce fichier.`, libMissing:"intitulé inconnu : chargez la liste des codes", arBanner:n=>`Analyse de risques — ${n} point(s) à remédier (cases AM cochées)`, delaiDepasse:d=>`Délai de modernisation dépassé (case cochée : ${d})`, mesTitle:"Mesures de l'annexe non conformes (recalculées : valeur mesurée < valeur exigée)", mesLine:x=>`mesuré ${x.nc.join(" / ")} ${x.unit} pour ${x.req} ${x.unit} exigés` + (x.ncTol.length === x.nc.length ? " (hors tolérance de 20 %)" : x.ncTol.length ? ` (${x.ncTol.join(" / ")} ${x.unit} hors tolérance de 20 %)` : " (dans la tolérance de 20 %)"), ocrStart:"Lecture du document scanné…", ocrProg:(p,n)=>`Lecture du scan : page ${p} / ${n}…`, ocrNote:"Ce PDF ne contenait pas de texte : il a été lu par reconnaissance de caractères (OCR, hors-ligne) et les cases ■ □ ont été détectées sur l'image. Relisez les références et les textes avant envoi.", squaresNote:"Dans ce rapport, les carrés noirs ■ servent de puces devant chaque point (ex. Van Hellen) : ils n'ont pas été lus comme « à remédier ». Vérifiez le statut de chaque ligne.", rappelTxt:r=>`Remarque répétée (${r}) : risque de conclusion plus sévère au prochain contrôle.`, remConclTxt:c=>`Cette remarque donne à elle seule une conclusion ${c} : priorité absolue.`, pbLbl:["urgent(s)","à traiter","à surveiller"], conclType:"texte type, non trouvé dans le rapport", nameMissing:"n° d'ascenseur Orona et nom du dossier à saisir", pbCounts:(p1,p2,p3)=>[p1 ? `${p1} urgent(s)` : "", `${p2} à traiter`, p3 ? `${p3} à surveiller` : ""].filter(Boolean), stopAlert:c=>`ASCENSEUR À L'ARRÊT — ${c === "?" ? "selon le texte du rapport" : "conclusion " + c} : il ne peut plus être utilisé tant que les infractions ne sont pas levées`, arretDeduit:"lettre de conclusion non trouvée : arrêt déduit du texte du rapport, à confirmer", faExtra:"Autres informations lues dans le rapport", fxNone:"Aucune autre donnée trouvée dans le rapport.", fxLieu:"Lieu de l'installation", fxMise:"Mise en service", fxLevage:"Hauteur de levage", fxAcces:"Nombre d'accès", fxPrecision:"Précision d'arrêt", fxLimVit:"Limiteur de vitesse", fxProprio:"Propriétaire", fxGest:"Gestionnaire", fxPeriod:"Périodicité du contrôle", fxRefRap:"N° du rapport", fxEntrRaw:"Entraînement (texte du rapport)", fxTypeRaw:"Type (texte du rapport)", docClient:"Client", docApp:"Fiche appareil", docSitu:"Situation réglementaire", docConcl:"Conclusion du rapport", docAlert:"Alerte du rapport", docNotes:"Notes de lecture",
+ pbNone:"Aucun point à remédier",
  confirmDelApp:"Supprimer cet appareil et son tableau ? Cliquez à nouveau pour confirmer.", lastApp:"Un dossier garde au moins un appareil.",
  step1:"Rapport de l'appareil sélectionné", dropTitle:"Déposer le rapport PDF ici", dropHint:"Analyse de risques ou rapport de visite en PDF texte (Vinçotte, BTV, SGS, Normec, Konhef, OCB, Procontrol…)",
  orPaste:"ou coller le texte du rapport", pastePh:"Collez ici le texte (copié depuis le PDF, Word ou un mail). Une remarque par ligne ou par paragraphe.",
@@ -21461,7 +21472,8 @@ nl:{
  dossierTitle:"Dossier", dNew:"+ Nieuw dossier", dSaveFile:"Dossier opslaan (bestand)",
  dNom:"Orona-liftnummer en dossiernaam (in te vullen)", dNomPh:"bv. 4171083 – Statuaires 48", dAdresse:"Adres", dClient:"Syndicus / beheerder (c/o)", dOffre:"Ref. offerte",
  appsTitle:"Toestellen in het dossier", aAdd:"+ Toestel", aDup:"Toestel dupliceren", aDel:"Toestel verwijderen",
- aNom:"Naam van het toestel", aNomPh:"bv. Blok A, Lift 1", aNum:"Fabricagenummer (verslag)", aOrona:"Orona-liftnummer", aOronaPh:"in te vullen (niet in het verslag)", fabShort:"fabr.", appDefault:n=>`Toestel ${n}`, toEnter:"in te vullen", codesTitle:"Lijst van oplossingscodes (DR / MR)", codesLoad:"Codelijst laden (Excel, CSV, JSON)", codesClear:"Geladen lijst verwijderen", codesCount:n=>`${n} codes met omschrijving`, codesFromFile:(f,d)=>`bestand « ${f} » geladen op ${d}`, codesFromRef:(n,v)=>`referentie v${v}${n ? " (" + n + ")" : ""}`, codesNone:"Geen lijst geladen: de exacte omschrijvingen van de codes kunnen niet getoond worden. Laad het Excel-bestand met de Orona-codes.", codesLoaded:(n,f)=>`${n} codes geladen uit « ${f} ». De omschrijvingen in de tabel zijn bijgewerkt.`, codesNoLib:n=>`Let op: ${n} code(s) zonder omschrijving in dit bestand.`, libMissing:"omschrijving onbekend: laad de codelijst", arBanner:n=>`Risicoanalyse — ${n} te verhelpen punt(en) (aangevinkte vakjes)`, delaiDepasse:d=>`Moderniseringstermijn verstreken (aangevinkt: ${d})`, mesTitle:"Niet-conforme metingen in de bijlage (herberekend: gemeten < vereist)", mesLine:x=>`gemeten ${x.nc.join(" / ")} ${x.unit} voor ${x.req} ${x.unit} vereist` + (x.ncTol.length === x.nc.length ? " (buiten tolerantie van 20 %)" : x.ncTol.length ? ` (${x.ncTol.join(" / ")} ${x.unit} buiten tolerantie van 20 %)` : " (binnen tolerantie van 20 %)"), ocrStart:"Gescand document wordt gelezen…", ocrProg:(p,n)=>`Scan lezen: pagina ${p} / ${n}…`, ocrNote:"Deze PDF bevatte geen tekst: hij is gelezen met tekstherkenning (OCR, offline) en de vakjes ■ □ zijn op het beeld gedetecteerd. Controleer de referenties en teksten vóór verzending.", squaresNote:"In dit verslag staan zwarte vierkantjes ■ als opsommingsteken voor elk punt (bv. Van Hellen): ze zijn niet gelezen als « te verhelpen ». Controleer de status van elke regel.", rappelTxt:r=>`Herhaalde opmerking (${r}): risico op een strengere conclusie bij de volgende keuring.`, remConclTxt:c=>`Deze opmerking geeft op zich een conclusie ${c}: absolute prioriteit.`, pbLbl:["dringend","te behandelen","op te volgen"], conclType:"standaardtekst, niet gevonden in het verslag", nameMissing:"Orona-liftnummer en dossiernaam in te vullen", pbCounts:(p1,p2,p3)=>[p1 ? `${p1} dringend` : "", `${p2} te behandelen`, p3 ? `${p3} op te volgen` : ""].filter(Boolean), pbNone:"Geen te verhelpen punten",
+ aNom:"Naam van het toestel", aNomPh:"bv. Blok A, Lift 1", aNum:"Fabricagenummer (verslag)", aOrona:"Orona-liftnummer", aOronaPh:"in te vullen (niet in het verslag)", fabShort:"fabr.", appDefault:n=>`Toestel ${n}`, toEnter:"in te vullen", codesTitle:"Lijst van oplossingscodes (DR / MR)", codesLoad:"Codelijst laden (Excel, CSV, JSON)", codesClear:"Geladen lijst verwijderen", codesCount:n=>`${n} codes met omschrijving`, codesFromFile:(f,d)=>`bestand « ${f} » geladen op ${d}`, codesFromRef:(n,v)=>`referentie v${v}${n ? " (" + n + ")" : ""}`, codesNone:"Geen lijst geladen: de exacte omschrijvingen van de codes kunnen niet getoond worden. Laad het Excel-bestand met de Orona-codes.", codesLoaded:(n,f)=>`${n} codes geladen uit « ${f} ». De omschrijvingen in de tabel zijn bijgewerkt.`, codesNoLib:n=>`Let op: ${n} code(s) zonder omschrijving in dit bestand.`, libMissing:"omschrijving onbekend: laad de codelijst", arBanner:n=>`Risicoanalyse — ${n} te verhelpen punt(en) (aangevinkte vakjes)`, delaiDepasse:d=>`Moderniseringstermijn verstreken (aangevinkt: ${d})`, mesTitle:"Niet-conforme metingen in de bijlage (herberekend: gemeten < vereist)", mesLine:x=>`gemeten ${x.nc.join(" / ")} ${x.unit} voor ${x.req} ${x.unit} vereist` + (x.ncTol.length === x.nc.length ? " (buiten tolerantie van 20 %)" : x.ncTol.length ? ` (${x.ncTol.join(" / ")} ${x.unit} buiten tolerantie van 20 %)` : " (binnen tolerantie van 20 %)"), ocrStart:"Gescand document wordt gelezen…", ocrProg:(p,n)=>`Scan lezen: pagina ${p} / ${n}…`, ocrNote:"Deze PDF bevatte geen tekst: hij is gelezen met tekstherkenning (OCR, offline) en de vakjes ■ □ zijn op het beeld gedetecteerd. Controleer de referenties en teksten vóór verzending.", squaresNote:"In dit verslag staan zwarte vierkantjes ■ als opsommingsteken voor elk punt (bv. Van Hellen): ze zijn niet gelezen als « te verhelpen ». Controleer de status van elke regel.", rappelTxt:r=>`Herhaalde opmerking (${r}): risico op een strengere conclusie bij de volgende keuring.`, remConclTxt:c=>`Deze opmerking geeft op zich een conclusie ${c}: absolute prioriteit.`, pbLbl:["dringend","te behandelen","op te volgen"], conclType:"standaardtekst, niet gevonden in het verslag", nameMissing:"Orona-liftnummer en dossiernaam in te vullen", pbCounts:(p1,p2,p3)=>[p1 ? `${p1} dringend` : "", `${p2} te behandelen`, p3 ? `${p3} op te volgen` : ""].filter(Boolean), stopAlert:c=>`LIFT BUITEN GEBRUIK — ${c === "?" ? "volgens de tekst van het verslag" : "conclusie " + c}: de lift mag niet meer gebruikt worden zolang de inbreuken niet verholpen zijn`, arretDeduit:"conclusieletter niet gevonden: stilstand afgeleid uit de tekst van het verslag, te bevestigen", faExtra:"Andere gegevens uit het verslag", fxNone:"Geen andere gegevens gevonden in het verslag.", fxLieu:"Plaats van de installatie", fxMise:"Ingebruikname", fxLevage:"Hefhoogte", fxAcces:"Aantal toegangen", fxPrecision:"Stopnauwkeurigheid", fxLimVit:"Snelheidsbegrenzer", fxProprio:"Eigenaar", fxGest:"Beheerder", fxPeriod:"Keuringsfrequentie", fxRefRap:"Verslagnummer", fxEntrRaw:"Aandrijving (tekst van het verslag)", fxTypeRaw:"Type (tekst van het verslag)", docClient:"Klant", docApp:"Toestelfiche", docSitu:"Reglementaire toestand", docConcl:"Conclusie van het verslag", docAlert:"Waarschuwing in het verslag", docNotes:"Leesopmerkingen",
+ pbNone:"Geen te verhelpen punten",
  confirmDelApp:"Dit toestel en zijn tabel verwijderen? Klik nogmaals om te bevestigen.", lastApp:"Een dossier houdt minstens één toestel.",
  step1:"Verslag van het geselecteerde toestel", dropTitle:"PDF-verslag hier neerzetten", dropHint:"Risicoanalyse of keuringsverslag als tekst-PDF (Vinçotte, BTV, SGS, Normec, Konhef, OCB, Procontrol…)",
  orPaste:"of de tekst van het verslag plakken", pastePh:"Plak hier de tekst (gekopieerd uit de PDF, Word of een mail). Eén opmerking per regel of per alinea.",
@@ -21564,7 +21576,7 @@ nl:{
 
 "use strict";
 /* ===================== Outils généraux ===================== */
-const APP_VERSION = "2.5 — 26/11/2026"; window.AC_VERSION = APP_VERSION;
+const APP_VERSION = "2.6 — 07/12/2026"; window.AC_VERSION = APP_VERSION;
 const REF_TYPE = "referentiel-ascenseur-control", PROPS_TYPE = "propositions-ascenseur-control", DOSSIER_TYPE = "dossier-ascenseur-control";
 /* L'intitulé d'offre GOA (avec prix) n'est PAS dans le code source : il vient du référentiel interne (règle 2i/104). */
 const GOA_INTITULE = typeof INITIAL_GOA_INTITULE !== "undefined" ? INITIAL_GOA_INTITULE : "";
@@ -22022,12 +22034,14 @@ const CONCL_DEF = {fr:{A:"Lors du contrôle, rien d'anormal n'a été constaté.
 function conclusionText(lines, letter, lang){
   const T_ = lines.map(l => l.t.trim());
   // 1) « 6. Conclusion : C » suivi du texte (Konhef…)
-  let i = T_.findIndex(t => new RegExp("^(?:\\d+\\.\\s*)?(?:conclusion|conclusie)\\s*:\\s*" + letter + "\\d{0,2}\\b", "i").test(t));
+  let i = T_.findIndex(t => new RegExp("^(?:\\d+\\.\\s*)?" + CONCL_WORD + "\\s*:?\\s*" + letter + "\\d{0,2}\\b", "i").test(t));
   if (i >= 0) {
-    const first = T_[i].replace(new RegExp("^.*?(?:conclusion|conclusie)\\s*:\\s*" + letter + "\\d{0,2}\\b\\s*", "i"), "");
+    const first = T_[i].replace(new RegExp("^.*?" + CONCL_WORD + "\\s*:?\\s*" + letter + "\\d{0,2}\\b\\s*[:.\\-–]?\\s*", "i"), "");
     const out = first ? [first] : [];
     for (const t of T_.slice(i + 1, i + 8)) { if (!t || /^(ing\.|ir\.|directeur|\d+\.\s+[A-ZÀ-Ü]|RL\d|p\.\s*\d)/i.test(t)) break; out.push(t); }
-    if (out.join(" ").length > 15) return {texte: out.join(" ").replace(/\s+/g, " "), source:"rapport"};
+    const got = out.join(" ").replace(/\s+/g, " ").trim(), def = (CONCL_DEF[lang] || CONCL_DEF.fr)[letter];
+    if (got.length >= 40 || (got.length > 15 && !def)) return {texte: got, source:"rapport"};
+    if (got && def) return {texte: def + " (" + got.replace(/^\(|\)$/g, "") + ")", source:"type"};
   }
   // 2) légende « C. L'ascenseur ne peut plus… » (BTV : section CONCLUSION)
   i = T_.findIndex(t => new RegExp("^" + letter + "\\.\\s+\\S").test(t));
@@ -22038,6 +22052,37 @@ function conclusionText(lines, letter, lang){
   }
   const d = (CONCL_DEF[lang] || CONCL_DEF.fr)[letter];
   return d ? {texte:d, source:"type"} : {texte:"", source:""};
+}
+/* Conclusion SECT : lettre la plus défavorable trouvée dans le rapport (v2.6 : formats élargis) */
+const CONCL_RANK = {A:1, N:2, T:2, V:2, B:3, C:4, D:4, E:4, X:5};
+const CONCL_WORD = "(?:conclusion(?:\\s+(?:du\\s+contr[ôo]le|de\\s+l['’]examen|de\\s+l['’]inspection|g[ée]n[ée]rale|finale))?|conclusie|eindconclusie|besluit|r[ée]sultat\\s+du\\s+contr[ôo]le|uitslag)";
+function findConclusion(text){
+  let worst = "", code = "";
+  const take = (l, c) => { if (!l || l !== l.toUpperCase()) return; if (!CONCL_RANK[l]) return; if (!worst || CONCL_RANK[l] > CONCL_RANK[worst]) { worst = l; code = c || l; } };
+  // « (CONCLUSION: B) » (BTV) : compte toujours, même pour une infraction répétée
+  for (const mm of text.matchAll(/\((?:CONCLUSION|CONCLUSIE)\s*:\s*([A-ENTVX])(\d{0,2})\)/gi)) take(mm[1], mm[1] + (mm[2] || ""));
+  // les autres formes ignorent les rappels d'un contrôle précédent
+  const L = text.split(/\n/), cur = L.filter(t => !/rappel|pr[ée]c[ée]dent|vorige|herinnering|historique/i.test(t)).join("\n");
+  const NOT_WORD = "(?![’'\\/]|\\s+(?:r[ée]m[ée]dier|revoir|verhelpen|herstellen)\\b)";
+  // « Conclusion : C6 », « Conclusie: B », « Besluit : C », « Conclusion du contrôle : D »
+  for (const mm of cur.matchAll(new RegExp("\\b" + CONCL_WORD + "\\s*:\\s*([A-ENTVX])(\\d{0,2})\\b" + NOT_WORD, "gi"))) take(mm[1], mm[1] + (mm[2] || ""));
+  // « CONCLUSION C » sans deux-points, sur la même ligne
+  for (const mm of cur.matchAll(new RegExp("\\b" + CONCL_WORD + "[ \\t]+([A-ENTVX])(\\d{0,2})(?=[ \\t]*(?:$|[(–—\\-]|[ \\t]{2,}))", "gim"))) take(mm[1], mm[1] + (mm[2] || ""));
+  // titre « 6. Conclusion » seul, lettre au début de la ligne suivante (« C6 »), ou case cochée « ☒ C » dans les 8 lignes
+  const head = new RegExp("^\\s*(?:\\d+\\.\\s*)?" + CONCL_WORD + "\\s*:?\\s*$", "i");
+  L.forEach((t, i) => { if (!head.test(t) || /rappel|pr[ée]c[ée]dent|vorige/i.test(t)) return;
+    const nx = (L[i + 1] || "").trim(), m1 = nx.match(/^([A-ENTVX])(\d{0,2})(?=$|[\s.:–\-])/); if (m1) take(m1[1], m1[1] + (m1[2] || ""));
+    for (const u of L.slice(i + 1, i + 9)) { const mm = u.trim().match(/^[☒☑✔✓■]\s*([A-EX])(\d{0,2})\s*(?:$|[.:–\-]\s|\s{2,}|\s+[A-ZÀ-Ü][a-zà-ÿ’']+)/); if (mm) take(mm[1], mm[1] + (mm[2] || "")); } });
+  return {letter: worst, code};
+}
+/* Sans lettre : phrase d'arrêt dans le rapport (hors légende des conclusions A, B, C…) */
+const STOP_RX = /ne peut plus etre utilise|ne peut (?:plus )?etre remis en service|doit etre (?:mis|mise) (?:a l.arret|hors service)|mise a l.arret immediate|utilisation sure de l.ascenseur n.est plus assuree|ascenseur desapprouve|appareil refuse|ascenseur refuse|lift afgekeurd|toestel afgekeurd|mag niet meer (?:worden )?gebruikt|moet (?:onmiddellijk )?buiten (?:dienst|gebruik) (?:worden )?gesteld|onmiddellijke stillegging|buiten dienst gesteld/;
+function stopPhrase(lines){
+  const T_ = lines.map(l => String(l.t || "")), legend = new Set();
+  const isLeg = t => /^\s*[A-EX]\s*[.):]\s+\S/.test(t);
+  if (T_.filter(isLeg).length >= 2) T_.forEach((t, i) => { if (!isLeg(t)) return; legend.add(i); for (let j = i + 1; j < Math.min(i + 5, T_.length) && T_[j].trim() && !isLeg(T_[j]); j++) legend.add(j); });
+  for (let i = 0; i < T_.length; i++) { if (legend.has(i)) continue; const n = norm(T_[i] + " " + (T_[i + 1] || "")); if (STOP_RX.test(norm(T_[i])) && /ascenseur|appareil|installation|\blift\b|toestel|elevateur|desapprouve|afgekeurd/.test(n)) return T_[i].replace(/\s+/g, " ").trim().slice(0, 300); }
+  return "";
 }
 function readMeta(text){
   const n = norm(text), m = {};
@@ -22052,10 +22097,7 @@ function readMeta(text){
   const ap = text.match(/(?:n[°o]\s*(?:d'?\s*)?(?:appareil|fabrication|de serie)|toestel(?:nummer|nr)?|fabricatienummer)\s*[:.]?\s*([A-Z0-9][A-Z0-9\/.\-]{2,})/i); if (ap) m.appareil = ap[1];
   const nx = n.match(/(?:controle suivant|prochain controle|volgende (?:keuring|controle))\s*:?\s*(\d{1,2}\/\d{1,2}\/\d{4})/); if (nx) m.prochain = nx[1];
   const ar = n.match(/analyse de risques? effectuee le\s*([\d\/ ]{8,14}\d)\s*(?:nr|n)?[°o.]?\s*([\d-]{6,})?/); if (ar) m.analyse = (ar[1].replace(/\s+/g, "") + (ar[2] ? " n° " + ar[2] : ""));
-  { const RK = {A:1, N:2, T:2, V:2, B:3, C:4, D:4, E:4}; let worst = "";
-    let code = "";
-    for (const mm of text.matchAll(/\((?:CONCLUSION|CONCLUSIE)\s*:\s*([A-ENTV])\d{0,2}\)|\b(?:conclusion|conclusie)\s*:\s*([A-ENTV])(\d{0,2})\b/gi)) { const l = (mm[1] || mm[2]).toUpperCase(); if (!worst || RK[l] > RK[worst]) { worst = l; code = mm[2] ? l + (mm[3] || "") : l; } }
-    if (worst) { m.conclusion = worst; if (code.length > 1) m.conclusionCode = code; } }
+  { const c = findConclusion(text); if (c.letter) { m.conclusion = c.letter; if (c.code.length > 1) m.conclusionCode = c.code; } }
   const en = text.match(/\b(?:entretien|onderhoud(?:sfirma)?)\s*:\s*([A-Za-zÀ-ÿ][\wÀ-ÿ .&'-]{2,40}?)(?:\s*\*|\s{2,}|\s+arr[eê]ts|\s+stopplaatsen|$)/im); if (en) m.entretien = en[1].trim();
   const ex = text.match(/\b(?:examen du|date de contr[ôo]le|onderzoek van|datum onderzoek)\s*:?\s*(\d{1,2}\/\d{1,2}\/\d{4})/i); if (ex) m.examen = ex[1];
   const pg = text.match(/\b(\d)\s*\/\s*(\d)\s*$/m); // « 1/2 » en en-tête de page
@@ -22259,8 +22301,9 @@ function analyseLines(lines, lang){
       const dt = new Date(+m[2], mo < 0 ? 11 : mo, +m[1].split(/\s+/)[0]); meta.delaiDepasse = dt < new Date() ? "1" : ""; break; } }
   meta.mesures = annexMeasures(lines);
   if (fiche.entrainement) meta.entrainement = fiche.entrainement; // la fiche de l'appareil prime sur les listes de contrôle
-  const al = full.match(/(?:attention\s*:?\s*)?(ascenseur\s+d[ée]sapprouv[ée]|lift\s+afgekeurd|appareil\s+mis\s+hors\s+service|interdiction\s+d.utilisation|buiten\s+dienst\s+gesteld)\s*!?/i); if (al) meta.alerteRapport = al[0].trim().toUpperCase();
+  const al = full.match(/(?:attention\s*:?\s*)?(ascenseur\s+d[ée]sapprouv[ée]|lift\s+afgekeurd|appareil\s+mis\s+hors\s+service|buiten\s+dienst\s+gesteld)\s*!?/i); if (al) meta.alerteRapport = al[0].trim().toUpperCase();
   if (meta.conclusion) { const ct = conclusionText(lines, meta.conclusion, lang); meta.conclusionTexte = ct.texte; meta.conclusionSource = ct.source; }
+  else if (fiche.typeRapport !== "ar") { const sp = stopPhrase(lines); if (sp || meta.alerteRapport) { meta.arret = "1"; meta.arretTexte = sp || meta.alerteRapport; } }
   // rapport sans remarque (« Remarques : nihil / néant / geen ») — résultat valable, pas un échec de lecture
   meta.sansRemarque = /(remarques|opmerkingen|infractions|inbreuken)\s*:?\s*(nihil|neant|aucune?|geen|n\/a|\/)(\s|$)/.test(norm(full))  || meta.conclusion === "A";
   if (fiche.fab && !meta.appareil) meta.appareil = fiche.fab;
@@ -22579,10 +22622,11 @@ function renderClient(){
   $("#cl-sect").className = "sect-badge sect-" + ws.grp; $("#cl-sect").innerHTML = `<b>${esc(ws.letter)}</b><span>${esc(L.sect[ws.grp])}</span>`;
 }
 /* ---------- Conclusion SECT : couleur et priorité ---------- */
-const SECT = {A:"ok", B:"b", C:"stop", D:"stop", E:"stop", N:"nc", T:"nc", V:"nc"};
+const SECT = {A:"ok", B:"b", C:"stop", D:"stop", E:"stop", X:"stop", N:"nc", T:"nc", V:"nc"};
 const SECT_RANK = {none:0, ok:1, nc:2, b:3, stop:4};
 const isAR = a => !!(a && a.meta && a.meta.fiche && a.meta.fiche.typeRapport === "ar");
 function sectOf(a){ const l = (((a && a.meta) || {}).conclusion || "").toUpperCase(); let grp = SECT[l] || "none"; if (grp === "ok" && a.meta.echeanceDepassee) grp = "b";
+  if (!l && a && a.meta && a.meta.arret) return {letter:"!", grp:"stop", deduit:true};
   // analyse de risques : pas de lettre A-E ; couleur selon les points à remédier (risque TH = rouge)
   if (!l && isAR(a)) { const rem = (a.rows || []).filter(r => r.statut === "remedier"); grp = rem.some(r => /\(risque\s*:\s*[^)]*\bTH\b/.test(r.texte || "")) ? "stop" : rem.length || a.meta.delaiDepasse ? "b" : "ok"; return {letter:"AR", grp}; }
   return {letter: l || "?", grp}; }
@@ -22610,9 +22654,11 @@ function renderMeta(){ renderFicheApp(); renderSituation(); }
 function setDD(id, v, extraHtml){ const el = $("#" + id), L = T[S.lang]; if (v) { el.classList.remove("is-missing"); el.innerHTML = esc(v) + (extraHtml || ""); } else { el.classList.add("is-missing"); el.textContent = L.notFound; } }
 function renderFicheApp(){
   const a = curApp(), m = a.meta || {}, fi = m.fiche || {};
-  setDD("fa-nom", a.nom || fi.nomApp || fi.batiment); setDD("fa-num", a.numero || fi.fab || m.appareil); setDD("fa-orona", a.orona || ""); setDD("fa-marque", [fi.marque, fi.type].filter(Boolean).join(" "));
+  setDD("fa-nom", a.nom || fi.nomApp || fi.batiment); setDD("fa-num", a.numero || fi.fab || m.appareil); setDD("fa-orona", a.orona || ""); if (!a.orona) $("#fa-orona").textContent = T[S.lang].toEnter; setDD("fa-marque", [fi.marque, fi.type].filter(Boolean).join(" "));
   setDD("fa-genre", fi.genre); setDD("fa-annee", fi.annee); setDD("fa-charge", [fi.charge, fi.personnes].filter(Boolean).join(" · ")); setDD("fa-vitesse", fi.vitesse);
   setDD("fa-arrets", fi.arrets); setDD("fa-drive", driveLabel(a, S.lang)); setDD("fa-entretien", m.entretien || fi.entretien); setDD("fa-ce", fi.ce);
+  const ex = extraFiche(a, S.lang), L = T[S.lang];
+  $("#fa-extra").innerHTML = ex.length ? ex.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("") : `<div><dd class="is-missing">${esc(L.fxNone)}</dd></div>`;
 }
 function renderBanner(){
   const L = T[S.lang], a = curApp(), b = $("#prio-banner");
@@ -22621,10 +22667,10 @@ function renderBanner(){
   b.className = "prio-banner sect-" + s.grp;
   $("#pb-letter").textContent = s.letter;
   const nRem = a.rows.filter(r => r.statut === "remedier").length;
-  $("#pb-word").textContent = isAR(a) && !m.conclusion ? L.arBanner(nRem) : `${L.sectConcl} ${m.conclusionCode || s.letter} — ${L.sect[s.grp]}`;
-  const alert = [m.alerteRapport, m.delaiDepasse ? L.delaiDepasse(m.delaiModernisation) : ""].filter(Boolean).join(" · ");
+  $("#pb-word").textContent = s.deduit ? `${L.sect.stop} — ${L.arretDeduit}` : isAR(a) && !m.conclusion ? L.arBanner(nRem) : `${L.sectConcl} ${m.conclusionCode || s.letter} — ${L.sect[s.grp]}`;
+  const alert = [s.grp === "stop" && !isAR(a) ? L.stopAlert(s.deduit ? "?" : (m.conclusionCode || s.letter)) : "", m.alerteRapport, m.delaiDepasse ? L.delaiDepasse(m.delaiModernisation) : ""].filter(Boolean).join(" · ");
   $("#pb-alert").textContent = alert ? "⚠ " + alert : ""; $("#pb-alert").classList.toggle("hidden", !alert);
-  $("#pb-concl").textContent = m.conclusionTexte ? `« ${m.conclusionTexte} »` + (m.conclusionSource === "type" ? ` (${L.conclType})` : "") : "";
+  $("#pb-concl").textContent = m.conclusionTexte ? `« ${m.conclusionTexte} »` + (m.conclusionSource === "type" ? ` (${L.conclType})` : "") : m.arretTexte ? `« ${m.arretTexte} »` : "";
   $("#pb-org").textContent = m.organisme ? `${L.mOrg} : ${m.organisme}` : `${L.mOrg} : ${L.notFound}`;
   $("#pb-sub").textContent = [appName(a, S.appIdx), m.date_rapport, m.echeanceDepassee ? `${L.mEcheance} ${m.echeance} : ${L.mDepassee}` : ""].filter(Boolean).join(" · ");
   const parts = [[1, c[0], L.pbLbl[0]], [2, c[1], L.pbLbl[1]], [3, c[2], L.pbLbl[2]]].filter(x => x[1]);
@@ -22633,7 +22679,7 @@ function renderBanner(){
 function renderSituation(){
   const L = T[S.lang], a = curApp(), m = a.meta || {}, s = sectOf(a), fi = m.fiche || {};
   $("#sr-banner").className = "sr-banner sect-" + s.grp;
-  $("#sr-letter").textContent = s.letter; $("#sr-word").textContent = L.sect[s.grp]; $("#sr-explain").textContent = (m.conclusionTexte ? `« ${m.conclusionTexte} » ` : "") + L.sectExplain[s.grp] + (m.echeanceDepassee ? " " + L.mEcheance + " " + m.echeance + " — " + L.mDepassee + "." : "");
+  $("#sr-letter").textContent = s.letter; $("#sr-word").textContent = L.sect[s.grp]; $("#sr-explain").textContent = (m.conclusionTexte ? `« ${m.conclusionTexte} » ` : m.arretTexte ? `« ${m.arretTexte} » (${L.arretDeduit}) ` : "") + L.sectExplain[s.grp] + (m.echeanceDepassee ? " " + L.mEcheance + " " + m.echeance + " — " + L.mDepassee + "." : "");
   $("#sr-letter-edit").value = m.conclusion || "";
   setDD("sr-org", [m.organisme, fi.contactOrg && `(${L.contactOrg} : ${fi.contactOrg})`].filter(Boolean).join(" ")); setDD("sr-type", fi.typeRapport ? L.rapType[fi.typeRapport] : "");
   setDD("sr-date", [m.date_rapport, m.examen && m.examen !== m.date_rapport ? `(${L.mExam.toLowerCase()} ${m.examen})` : ""].filter(Boolean).join(" "));
@@ -22851,6 +22897,43 @@ function bindDossier(){
 }
 function takeFile(f){ if (!f) return; if (!/\.pdf$/i.test(f.name) && f.type !== "application/pdf") { showMsg(T[S.lang].notPdf(f.name), "warn"); return; } S.file = f; showMsg(T[S.lang].fileReady(f.name), "info"); $("#file-info").innerHTML = `<span class="file-chip">${esc(f.name)} · ${(f.size / 1048576).toFixed(1)} Mo</span>`; refreshBtn(); }
 
+
+/* ---------- Données complètes (écran, Word, Excel) — v2.6 ---------- */
+const NF = lang => T[lang].notFound;
+function clientPairs(lang){
+  const L = T[lang], d = S.dossier, c = ensureClient(d).client;
+  return [[L.dNom.replace(/\s*\((à saisir|in te vullen)\)/, ""), d.nom, "u"], [L.clAcp, c.acp], [L.clImmRue, c.immRue], [L.clImmCp, c.immCp], [L.clSyndic, c.syndic], [L.clContact, c.contact], [L.clSyndicAdr, c.syndicAdr], [L.clTel, c.tel], [L.clEmail, c.email], [L.clRefRapport, c.refRapport], [L.clRefClient, c.refClient], [L.dOffre, d.refOffre, "u"]];
+}
+function extraFiche(a, lang){
+  const L = T[lang], fi = ((a.meta || {}).fiche) || {};
+  return [[L.fxLieu, [fi.lieu, fi.lieuCp].filter(Boolean).join(", ")], [L.fxMise, fi.miseService], [L.fxLevage, fi.levage], [L.fxAcces, fi.acces], [L.fxPrecision, fi.precision], [L.fxLimVit, fi.limVitesse],
+    [L.fxProprio, fi.proprietaire], [L.fxGest, fi.gestionnaire], [L.fxPeriod, fi.periodicite], [L.fxRefRap, fi.refRapport], [L.fxEntrRaw, fi.entrainement]].filter(x => x[1]);
+}
+function appPairs(a, i, lang){
+  const L = T[lang], m = a.meta || {}, fi = m.fiche || {};
+  return [[L.faNom, a.nom || fi.nomApp || fi.batiment], [L.aOrona, a.orona, "u"], [L.faNum, a.numero || fi.fab || m.appareil], [L.faMarque, [fi.marque, fi.type].filter(Boolean).join(" ")], [L.faGenre, fi.genre], [L.faAnnee, fi.annee],
+    [L.faCharge, [fi.charge, fi.personnes].filter(Boolean).join(" · ")], [L.faVitesse, fi.vitesse], [L.faArrets, fi.arrets], [L.faDrive, driveLabel(a, lang)], [L.faEntretien, m.entretien || fi.entretien], [L.faCe, fi.ce], ...extraFiche(a, lang)];
+}
+function situPairs(a, lang){
+  const L = T[lang], m = a.meta || {}, fi = m.fiche || {};
+  return [[L.mOrg, [m.organisme, fi.contactOrg && `(${L.contactOrg} : ${fi.contactOrg})`].filter(Boolean).join(" ")], [L.srType, fi.typeRapport ? L.rapType[fi.typeRapport] : ""],
+    [L.mDate, [m.date_rapport, m.examen && m.examen !== m.date_rapport ? `(${L.mExam.toLowerCase()} ${m.examen})` : ""].filter(Boolean).join(" ")], [L.mNext, m.prochain], [L.mAR, m.analyse], [L.mNextAR, m.prochaineAR],
+    [L.mEcheance, m.echeance ? m.echeance + (m.echeanceDepassee ? " — " + L.mDepassee : "") : ""], [L.srFile, (a.fichier || (a.analyseLe ? L.pastedText : "")) + (a.analyseLe ? " · " + fmtDate(a.analyseLe) : "")]];
+}
+function conclPairs(a, lang){
+  const L = T[lang], m = a.meta || {}, s = sectOf(a), out = [];
+  const head = s.deduit ? `${L.sect.stop} (${L.arretDeduit})` : isAR(a) && !m.conclusion ? L.arBanner(a.rows.filter(r => r.statut === "remedier").length) : `${m.conclusionCode || s.letter} — ${L.sect[s.grp]}`;
+  out.push([L.docConcl, head]);
+  const txt = m.conclusionTexte ? m.conclusionTexte + (m.conclusionSource === "type" ? ` (${L.conclType})` : "") : m.arretTexte || "";
+  if (txt) out.push(["", `« ${txt} »`]);
+  out.push(["", L.sectExplain[s.grp]]);
+  if (s.grp === "stop" && !isAR(a)) out.push([L.docAlert, L.stopAlert(s.deduit ? "?" : (m.conclusionCode || s.letter))]);
+  if (m.alerteRapport) out.push([L.docAlert, m.alerteRapport]);
+  if (m.delaiDepasse) out.push([L.docAlert, L.delaiDepasse(m.delaiModernisation)]);
+  (m.mesures || []).filter(x => x.nc && x.nc.length).forEach(x => out.push([L.mesTitle, `${x.lib} : ${L.mesLine(x)}`]));
+  [m.lectureScan ? L.ocrNote : "", m.incomplet, m.carresPuces ? L.squaresNote : ""].filter(Boolean).forEach(n => out.push([L.docNotes, n]));
+  return out;
+}
 /* ===================== Exports ===================== */
 function scopeApps(){ const all = S.dossier.appareils.map((a, i) => ({a, i})); return $("#x-scope").value === "app" ? [all[S.appIdx]] : all; }
 function docLang(){ return curApp().outLang || S.lang; }
@@ -22893,20 +22976,35 @@ async function exportDocx(){
   const table = (heads, widths, bodyRows) => new D.Table({width:{size:widths.reduce((x, y) => x + y, 0), type:D.WidthType.DXA}, columnWidths:widths, layout:D.TableLayoutType.FIXED,
     rows:[new D.TableRow({tableHeader:true, children:heads.map((h, i) => cell(h, widths[i], {head:true}))}), ...bodyRows]});
   const SC = {ok:["2E6B3A","E5F2E7"], b:["E8610A","FDEBDD"], stop:["B3261E","FBE9E7"], nc:["5B6672","ECEEF0"]};
-  const banner = s => { const c = SC[s.grp]; if (!c) return P(`${L.sectConcl} : ${L.sect.none}`, {size:18, color:"5B6672"});
+  const banner = s => { const c = SC[s.grp]; if (!c) return P(`${L.sectConcl} : ${L.sect.none}`, {size:18, color:"5B6672"}); if (s.deduit) s = {...s, letter:"!"};
     return new D.Table({width:{size:15000, type:D.WidthType.DXA}, columnWidths:[900, 14100], layout:D.TableLayoutType.FIXED, rows:[new D.TableRow({cantSplit:true, children:[
       new D.TableCell({width:{size:900, type:D.WidthType.DXA}, shading:{fill:c[0], type:D.ShadingType.CLEAR, color:"auto"}, verticalAlign:D.VerticalAlign.CENTER, children:[new D.Paragraph({alignment:D.AlignmentType.CENTER, children:[new D.TextRun({text:s.letter, bold:true, size:32, color:"FFFFFF", font:"Arial"})]})]}),
-      new D.TableCell({width:{size:14100, type:D.WidthType.DXA}, shading:{fill:c[1], type:D.ShadingType.CLEAR, color:"auto"}, margins:{top:60, bottom:60, left:120, right:120}, children:[new D.Paragraph({children:[new D.TextRun({text:`${L.sectConcl} ${s.letter} — ${L.sect[s.grp]}`, bold:true, size:20, color:c[0], font:"Arial"})]}), new D.Paragraph({children:[new D.TextRun({text:L.sectExplain[s.grp], size:17, font:"Arial"})]})]})]})]}); };
-  const children = [P(L.docTitle, {size:30, bold:true, color:ORANGE}), ...infoLines(lang).map(([k, v]) => P(`${k} : ${v}`))];
-  if (apps.length > 1) { const w = dossierSect({appareils: apps.map(x => x.a)}); children.push(P(`${L.clWorst} : ${w.letter} — ${L.sect[w.grp]}`, {bold:true, color:(SC[w.grp] || ["5B6672"])[0]})); }
+      new D.TableCell({width:{size:14100, type:D.WidthType.DXA}, shading:{fill:c[1], type:D.ShadingType.CLEAR, color:"auto"}, margins:{top:60, bottom:60, left:120, right:120}, children:[new D.Paragraph({children:[new D.TextRun({text: s.deduit ? `${L.sect.stop} — ${L.arretDeduit}` : `${L.sectConcl} ${s.code || s.letter} — ${L.sect[s.grp]}`, bold:true, size:20, color:c[0], font:"Arial"})]}), ...(s.texte ? [new D.Paragraph({children:[new D.TextRun({text:`« ${s.texte} »`, size:17, italics:true, color:s.grp === "stop" ? "B3261E" : undefined, font:"Arial"})]})] : []), new D.Paragraph({children:[new D.TextRun({text:L.sectExplain[s.grp], size:17, font:"Arial"})]})]})]})]}); };
+  // tableau « libellé | valeur » : toutes les rubriques, « Non trouvé dans le rapport » en gris si vide
+  const KW = [3800, 11200];
+  const kvRun = (v, o = {}) => new D.TextRun({text:String(v), font:"Arial", size:17, bold:!!o.bold, italics:!!o.it, color:o.color});
+  const kvTable = (title, pairs, o = {}) => [P(title, {size:22, bold:true, color:o.color || BLUE, before:160, keepNext:true}), new D.Table({width:{size:15000, type:D.WidthType.DXA}, columnWidths:KW, layout:D.TableLayoutType.FIXED,
+    rows:pairs.map(([k, v, u]) => { const miss = v === undefined || v === null || String(v).trim() === "", alert = o.alertKeys && o.alertKeys.includes(k);
+      return new D.TableRow({cantSplit:true, children:[
+        new D.TableCell({width:{size:KW[0], type:D.WidthType.DXA}, shading:{fill: alert ? "FBE9E7" : "F2F4F7", type:D.ShadingType.CLEAR, color:"auto"}, margins:{top:40, bottom:40, left:80, right:80}, children:[new D.Paragraph({children:[kvRun(k, {bold:true, color: alert ? "B3261E" : undefined})]})]}),
+        new D.TableCell({width:{size:KW[1], type:D.WidthType.DXA}, shading: alert ? {fill:"FBE9E7", type:D.ShadingType.CLEAR, color:"auto"} : undefined, margins:{top:40, bottom:40, left:80, right:80}, children:String(miss ? (u ? L.toEnter : NF(lang)) : v).split("\n").map(line => new D.Paragraph({children:[kvRun(line, miss ? {it:true, color:"8A8F98"} : {bold:alert, color: alert ? "B3261E" : undefined})]}))})]}); })})];
+  const stopBox = text => new D.Table({width:{size:15000, type:D.WidthType.DXA}, columnWidths:[15000], layout:D.TableLayoutType.FIXED, rows:[new D.TableRow({cantSplit:true, children:[new D.TableCell({width:{size:15000, type:D.WidthType.DXA}, shading:{fill:"B3261E", type:D.ShadingType.CLEAR, color:"auto"}, margins:{top:100, bottom:100, left:160, right:160}, children:[new D.Paragraph({children:[new D.TextRun({text:"⛔ " + text, bold:true, size:24, color:"FFFFFF", font:"Arial"})]})]})]})]});
+  const children = [P(L.docTitle, {size:30, bold:true, color:ORANGE})];
+  const stops = apps.filter(({a}) => sectOf(a).grp === "stop" && !isAR(a));
+  if (stops.length) { stops.forEach(({a, i}) => { const s = sectOf(a); children.push(stopBox(L.stopAlert(s.deduit ? "?" : ((a.meta || {}).conclusionCode || s.letter)) + (apps.length > 1 ? " — " + appName(a, i) : "")), P("", {size:8})); }); }
+  children.push(...kvTable(L.docClient, clientPairs(lang)));
+  if (apps.length > 1) { const w = dossierSect({appareils: apps.map(x => x.a)}); children.push(P(`${L.clWorst} : ${w.letter} — ${L.sect[w.grp]}`, {bold:true, color:(SC[w.grp] || ["5B6672"])[0], before:120})); }
   apps.forEach(({a, i}) => {
     const rows = sortedRows(a, a.rows.filter(r => r.include));
     if (apps.length > 1 || a.nom || a.numero) children.push(P(appName(a, i), {size:24, bold:true, color:BLUE, before:240, keepNext:true}));
-    const info = appInfo(a, lang); if (info) children.push(P(info, {size:18, keepNext:true}));
-    children.push(banner(sectOf(a)), P("", {size:8}));
+    children.push(banner({...sectOf(a), code:(a.meta || {}).conclusionCode, texte:((a.meta || {}).conclusionTexte ? (a.meta.conclusionTexte + (a.meta.conclusionSource === "type" ? " (" + L.conclType + ")" : "")) : (a.meta || {}).arretTexte)}), P("", {size:8}));
+    const cp = conclPairs(a, lang).filter(([k]) => k && k !== L.docConcl), sg = sectOf(a).grp; // la bannière reprend déjà lettre + texte
+    if (cp.length) children.push(...kvTable(L.docAlert + " / " + L.docNotes, cp, {color: sg === "stop" ? "B3261E" : BLUE, alertKeys:[L.docAlert]}));
+    children.push(...kvTable(L.docApp, appPairs(a, i, lang)));
+    children.push(...kvTable(L.docSitu, situPairs(a, lang)), P("", {size:8}));
     const cl = checkLine(a, lang); if (cl) children.push(P(cl, {size:17, keepNext:true}));
     children.push(table(L.w, W, rows.length ? rows.map((r, k) => { const p = prioOf(r, a), w = wRow(r, a.rows.indexOf(r), a, lang); w[7] = `P${p} – ${w[7]}`;
-      return new D.TableRow({cantSplit:true, children:w.map((v, c) => cell(v, W[c], {fill: c === 7 ? (p === 1 ? "FBE9E7" : p === 2 ? "FDEBDD" : undefined) : undefined, bold:c === 6 || (c === 7 && p === 1), color: (c === 6 && !r.code) || (c === 7 && p === 1) ? "B3261E" : undefined}))}); })
+      return new D.TableRow({cantSplit:true, children:w.map((v, c) => cell(v, W[c], {fill: p === 1 ? "FBE9E7" : c === 7 && p === 2 ? "FDEBDD" : undefined, bold:c === 6 || (c === 7 && p === 1), color: (c === 6 && !r.code) || (c === 7 && p === 1) ? "B3261E" : undefined}))}); })
       : [new D.TableRow({children:W.map((w, c) => cell(c === 3 ? "—" : "", w))})]));
     const nc = a.rows.filter(r => r.statut === "remedier" && !r.include);
     if (nc.length) { children.push(P("", {}), P(L.docNotCovered, {bold:true, color:ORANGE, keepNext:true})); nc.forEach(r => children.push(P(`${r.ref || "—"} : ${r.texte}`, {size:18}))); }
@@ -22929,7 +23027,9 @@ async function exportXlsx(){
     const ws = XLSX.utils.aoa_to_sheet(aoa); ws["!cols"] = [30, 50, 10, 40, 12].map(w => ({wch:w})); XLSX.utils.book_append_sheet(wb, ws, sheetName(lang === "nl" ? "Overzicht" : "Synthèse"));
   }
   apps.forEach(({a, i}) => {
-    const head = [[L.docTitle], ...infoLines(lang), [appName(a, i), appInfo(a, lang)], ...(checkLine(a, lang) ? [[checkLine(a, lang)]] : []), []];
+    const sec = (t, pairs) => [[t], ...pairs.map(([k, v, u]) => [k, (v === undefined || v === null || String(v).trim() === "") ? (u ? L.toEnter : NF(lang)) : String(v)])];
+    const s0 = sectOf(a), stopL = s0.grp === "stop" && !isAR(a) ? [["⛔ " + L.stopAlert(s0.deduit ? "?" : ((a.meta || {}).conclusionCode || s0.letter))]] : [];
+    const head = [[L.docTitle], ...stopL, [], ...sec(L.docClient, clientPairs(lang)), [], [appName(a, i)], ...sec(L.docConcl, conclPairs(a, lang)), [], ...sec(L.docApp, appPairs(a, i, lang)), [], ...sec(L.docSitu, situPairs(a, lang)), [], ...(checkLine(a, lang) ? [[checkLine(a, lang)]] : []), []];
     const aoa = [...head, [...L.w, L.cExpl, L.cIncl, L.cChecks], ...a.rows.map((r, k) => { const w = wRow(r, k, a, lang); w[3] = r.texte + (r.mesure ? `\n[${r.mesure}]` : ""); return [...w, r.explication, r.include ? "✓" : "✗", checksFor(r, a).map(x => x.txt).join(" | ")]; })];
     const nc = a.rows.filter(r => r.statut === "remedier" && !r.include);
     if (nc.length) { aoa.push([], [L.docNotCovered]); nc.forEach(r => aoa.push(["", "", r.ref, r.texte])); }
